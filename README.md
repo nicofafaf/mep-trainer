@@ -1,74 +1,60 @@
 # MEP Lernwerk
 
-Eigenständige Lern-App für die mündliche Ergänzungsprüfung (MEP) im Prüfungsbereich **Planen eines Softwareproduktes** (Fachinformatiker Anwendungsentwicklung, IHK AO 2020). Gebaut für Nico: täglich rund 10 bis 15 Minuten am iPhone in Safari. Kein Login, kein Backend, kein Quiz. Alle Daten bleiben in `localStorage` auf dem Gerät.
+Kurze tägliche Lernrunde für die mündliche Ergänzungsprüfung (MEP) im Prüfungsbereich **Planen eines Softwareproduktes** (Fachinformatiker Anwendungsentwicklung, IHK AO 2020). Gebaut für Nico: 15 bis 20 Minuten am iPhone in Safari. Kein Login, kein Backend, alle Daten bleiben in `localStorage` auf dem Gerät.
 
-## Tagesrunde
+## Aufbau
 
-1. **Begriff des Tages**: ein Begriff, kurz erklärt, mit drei Kernpunkten.
-2. **Drei Abrufkarten**: Frage, eigene Antwort eintippen, Antwort abgeben, Musterantwort vergleichen, Selbstcheck „Gewusst / Fast / Nicht gewusst“.
-3. **Anwendungsfall**: Aufgabe, eigene Antwort, Musterlösung, freiwillige Selbstbewertung.
-4. **Merksatz**: eigenen Satz formulieren, Muster-Merksatz öffnen, Tag abschließen.
+- **Heute**: nur „Heute: 1 Ding“ und ein Startknopf. Ein Ding ist eine Runde mit acht Karten.
+- **Runde**: sechs Kartentypen im Wechsel: Entscheiden, Lücke füllen, Sortieren, Fehler finden, „Was fehlt?“ und Mini-Fall. Jede Karte hat eine Frage, einen Satz Kontext und höchstens zwei Zeilen Feedback. Die kurze Antwort erscheint erst auf „Antwort zeigen“. Jeder Punkt hat höchstens fünf Wörter. Der Selbstcheck hat zwei Flächen: **Gewusst** und **Nicht gewusst**.
+- **Rundenanalyse**: sofort nach der Runde ein Balken je Thema in Grün, Gelb oder Rot und ein Satz, was als Nächstes dran ist.
+- **Plan**: Lernplan bis **07.01.2027** (Abnahme des Prüfungsprojekts), pro Tag 15–20 Minuten mit zwei festen Themen. Rote Themen rücken automatisch nach vorn. Die Abnahme steht immer am 07.01.
+- **Analyse**: alle 13 Themen als Balken, nächster Schritt, MEP-Rechner (`nötig = 150 − 2 × schriftlich`, Startwert 43) und Zurücksetzen.
 
-## Kartenfächer
+## Themen und Inhalte
 
-| Fach | Wiederholung | Regel |
-| --- | --- | --- |
-| 0 Heute | neu | Neue Karten starten hier. |
-| 1 Morgen | 1 Tag | Nicht gewusst und fast gewusst. |
-| 2 3 Tage | 3 Tage | Gewusst aus Fach 0 oder 1. |
-| 3 7 Tage | 7 Tage | Gewusst aus Fach 2. |
-| 4 14 Tage | 14 Tage | Gewusst aus Fach 3 oder 4. |
+13 Themen: Lastenheft, Pflichtenheft, Anforderungen, Aufwandsschätzung, Netzplan, Gantt, Machbarkeit, Wirtschaftlichkeit, Risiko, Entwurfsmuster, Datenmodell, Testplan, Abnahme.
 
-Pro Tag werden drei Abrufkarten gewählt: zuerst fällige gelernte Karten, dann neue Karten über die Bereiche verteilt. Reichen beide nicht, werden die nächsten Wiederholungen vorgezogen. Jede Karte hat ID, Bereich 1 bis 10 und eine Musterantwort in Stichpunkten.
+Jedes Thema hat einen Mini-Fall und drei weitere Aufgaben. Alle Fälle spielen in Nicos Projekt **HausBoard** (Electric Sphere GmbH, 80 h, Abnahme am 07.01.2027).
 
-## Fortschritt und MEP-Rechner
+## Farben und Regeln
 
-- Tage in Folge, Tage gelernt, heute fällige Abrufkarten der Tagesrunde.
-- Fortschritt je Bereich (durchschnittliches Kartenfach in Prozent) und die drei schwächsten begonnenen Bereiche.
-- MEP-Rechner: `nötig = 150 − 2 × schriftlich`, Startwert 43, Eingabe 0 bis 100. Negative Ergebnisse werden als 0 angezeigt.
-- „Alles zurücksetzen“ löscht den lokalen Fortschritt nach Bestätigung.
-
-## Inhalte
-
-- 10 Bereiche: Anforderungen, Architektur, UML, Daten, Oberfläche, Tests, Projekt, Sicherheit, Prüfungsaufgaben, Gesprächsverhalten.
-- 20 Begriffe des Tages, 63 Abrufkarten, 12 Anwendungsfälle, 12 Merksätze.
-- Ein Abdeckungstest prüft, dass alle geforderten Begriffe in den Lerntexten vorkommen.
+- **Grün**: alle Karten des Themas mit „Gewusst“ und automatisch richtig.
+- **Gelb**: gemischt, oder „Gewusst“ trotz falscher Antwort.
+- **Rot**: alle Karten mit „Nicht gewusst“.
+- Eine Runde enthält alle sechs Typen, zwei Zusatzkarten aus den heutigen Themen und nie zwei gleiche Typen hintereinander.
+- Die Startseite zeigt nur „Heute: 1 Ding“ und den Startknopf.
 
 ## Entwicklung und Prüfung
 
 ```bash
 npm install
 npx playwright install chromium
-npm run icons      # erzeugt die PNG-Icons in public/icons
 npm run dev        # http://localhost:3000
-npm test           # Vitest: Fälligkeit, Fächer, Serie, MEP-Rechner, Inhalt, Ablauf
+npm test           # Vitest: Inhalte, Plan, Rundenauswahl, Analyse, Ablauf, MEP-Rechner
 npm run build      # TypeScript-Prüfung + statischer Export in dist/
 npm run test:e2e   # Build + Playwright bei 390 × 844, Screenshots in screenshots/
 ```
 
-Der E2E-Test spielt die Tagesrunde durch, bewertet die Antworten, prüft den Fortschritt nach Reload, die Kartenfächer, den MEP-Rechner, den Zurücksetzen-Dialog, Manifest, Icons, Service Worker, Offline-Start und reduzierte Bewegung. Screenshots liegen unter `screenshots/`.
+Der Klicktest spielt eine komplette Runde mit allen sechs Kartentypen durch, prüft Selbstcheck, Rundenanalyse, Persistenz, Unterbrechen und Fortsetzen, den Plan bis 07.01.2027, den MEP-Rechner, den Reset-Dialog, Manifest, Icons, Service Worker, Offline-Start und reduzierte Bewegung.
 
-Hinweis für schlanke Linux-Umgebungen ohne Systembibliotheken: Liegen die benötigten Bibliotheken und Schriftgrundlagen unter `.chromium-libs/`, nutzen Playwright und die Icon-Erzeugung sie automatisch. Das Verzeichnis ist nicht Teil des Projekts. Auf einem normalen Rechner mit installiertem Playwright-Chromium bleibt es einfach leer.
+## PWA und Export
 
-## PWA und statischer Export
-
-- `npm run build` erzeugt `dist/` für den Wurzelpfad `/` (Vite `base: "/"`), vorgesehen für `https://mep.hausnsu.de/`. Skripte, Styles, Icons, Manifest und Service Worker nutzen Wurzelpfade.
-- `dist/` ist Teil des Repos, weil genau dieser Ordner ausgeliefert wird. Der Ordner funktioniert nur an einer Domain-Wurzel, nicht in einem Unterordner.
-- Das Vite-Plugin schreibt `/sw.js` mit allen gehashten Assets in den Precache. Der Service Worker startet die App offline und räumt alte Caches auf.
-- Das Manifest liegt unter `/manifest.webmanifest`, die Icons unter `/icons/`. Apple-Meta-Tags sind enthalten; die App ist als Standalone-App installierbar.
-- Ausliefern: den Inhalt von `dist/` an der Wurzel von `https://mep.hausnsu.de` bereitstellen und in Safari öffnen, dann **Teilen → Zum Home-Bildschirm → Hinzufügen** wählen. Nach Änderungen an `src/` immer `npm run build` laufen lassen und `dist/` mit committen.
+- `npm run build` erzeugt `dist/` für den Wurzelpfad `/` (Vite `base: "/"`), vorgesehen für `https://mep.hausnsu.de/`.
+- `dist/` ist Teil des Repos. Manifest, Icons, Service Worker und Skripte nutzen Wurzelpfade.
+- Der Service Worker `/sw.js` legt alle gehashten Dateien in den Cache, startet die App offline und räumt alte Caches auf.
+- Upload-Archiv: `tar -czf mep-dist.tgz -C dist .` und über den Upload-Endpunkt des Servers nach `/var/www/mep` bringen. Danach `https://mep.hausnsu.de/` in Safari öffnen und **Teilen → Zum Home-Bildschirm → Hinzufügen** wählen.
 
 ## Struktur
 
 ```text
 src/
-  data/        Bereiche, Begriffe, Karten, Anwendungsfälle, Merksätze, Abdeckung
-  lib/          Datum, Fächerlogik, Tagesablauf, Fortschritt, MEP-Rechner, Speicherung
-  screens/      Heute, Karten, Fortschritt
-  components/   kleine UI-Bausteine
-  App.tsx       Navigation, Zustand, Zurücksetzen-Dialog
-e2e/            Playwright-Test
-scripts/        Icon-Erzeugung
-screenshots/    Aufnahmen bei 390 × 844
-dist/           statischer Export für / (eingecheckt)
+  data/        Themen und 53 Aufgaben (HausBoard-Mini-Fälle)
+  lib/         Datum, Rundenauswahl, Analyse, Plan, Ablauf, Speicherung, MEP-Rechner
+  screens/     Heute, Runde, Rundenanalyse/Analyse, Plan
+  components/  Icons
+  App.tsx      Navigation, aktive Runde, Reset-Dialog
+e2e/           Playwright-Klicktests
+scripts/       Chromium-Hilfe und Icon-Erzeugung
+screenshots/   Aufnahmen bei 390 × 844
+dist/          statischer Export für /
 ```

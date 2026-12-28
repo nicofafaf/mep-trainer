@@ -4,3 +4,4 @@ playwright-report/
 .chromium-libs/
 .DS_Store
 *.log
+mep-dist.tgz

@@ -1,6 +1,7 @@
-/** Local date keys in the form YYYY-MM-DD. All learning days follow the phone's local time. */
+/** Local date keys (YYYY-MM-DD). All learning days follow the phone's local time. */
 
 const pad = (value: number): string => String(value).padStart(2, '0');
+const WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'] as const;
 
 export function toDateKey(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -35,16 +36,18 @@ const longFormatter = new Intl.DateTimeFormat('de-DE', {
   month: 'long',
 });
 
-const shortFormatter = new Intl.DateTimeFormat('de-DE', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-});
-
 export function formatDateLong(key: string): string {
   return longFormatter.format(fromDateKey(key));
 }
 
+/** Short plan label, for example "Mo, 28.12." */
+export function formatPlanDate(key: string): string {
+  const date = fromDateKey(key);
+  return `${WEEKDAYS[date.getDay()]}, ${pad(date.getDate())}.${pad(date.getMonth() + 1)}.`;
+}
+
+/** Short date, for example "28.12.2026". */
 export function formatDateShort(key: string): string {
-  return shortFormatter.format(fromDateKey(key));
+  const date = fromDateKey(key);
+  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
 }

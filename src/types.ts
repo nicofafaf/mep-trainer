@@ -1,83 +1,131 @@
-export type AreaId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export type TopicId =
+  | 'lastenheft'
+  | 'pflichtenheft'
+  | 'anforderungen'
+  | 'aufwand'
+  | 'netzplan'
+  | 'gantt'
+  | 'machbarkeit'
+  | 'wirtschaftlichkeit'
+  | 'risiko'
+  | 'entwurfsmuster'
+  | 'datenmodell'
+  | 'testplan'
+  | 'abnahme';
 
-/** Leitner box: 0 = heute (neu), 1 = morgen, 2 = 3 Tage, 3 = 7 Tage, 4 = 14 Tage. */
-export type Box = 0 | 1 | 2 | 3 | 4;
-
-export type Rating = 'known' | 'almost' | 'unknown';
-
-export type SelfRating = 'fit' | 'partly' | 'not';
-
-export interface Area {
-  id: AreaId;
+export interface Topic {
+  id: TopicId;
   title: string;
-  focus: string;
 }
 
-export interface Term {
-  id: string;
-  area: AreaId;
-  title: string;
-  definition: string[];
-  keyPoints: string[];
-}
+export type TaskType =
+  | 'choice'
+  | 'cloze'
+  | 'order'
+  | 'find_error'
+  | 'what_missing'
+  | 'mini_case';
 
-export interface RecallCard {
+interface TaskBase {
   id: string;
-  area: AreaId;
+  topic: TopicId;
+  type: TaskType;
+  /** One sentence that sets the mini-case. */
+  context: string;
   prompt: string;
+  /** One short feedback sentence. */
+  explanation: string;
+  /** Short bullet points, each with at most five words. */
   answerPoints: string[];
 }
 
-export interface Application {
+export interface ChoiceTask extends TaskBase {
+  type: 'choice';
+  options: string[];
+  correct: number;
+}
+
+export interface WhatMissingTask extends TaskBase {
+  type: 'what_missing';
+  options: string[];
+  correct: number;
+}
+
+export interface ClozeTask extends TaskBase {
+  type: 'cloze';
+  before: string;
+  after: string;
+  options: string[];
+  correct: number;
+}
+
+export interface OrderTask extends TaskBase {
+  type: 'order';
+  /** Items in the correct order. The UI shuffles them. */
+  items: string[];
+}
+
+export interface FindErrorTask extends TaskBase {
+  type: 'find_error';
+  steps: string[];
+  wrongIndex: number;
+}
+
+export interface MiniCaseTask extends TaskBase {
+  type: 'mini_case';
+}
+
+export type Task = ChoiceTask | WhatMissingTask | ClozeTask | OrderTask | FindErrorTask | MiniCaseTask;
+export type AutoTask = Exclude<Task, MiniCaseTask>;
+
+export type TaskAnswer =
+  | { kind: 'index'; value: number }
+  | { kind: 'order'; value: number[] };
+
+export type Selfcheck = 'known' | 'unknown';
+export type TopicColor = 'green' | 'yellow' | 'red';
+export type TopicStatus = TopicColor | 'new';
+
+export interface TopicState {
+  status: TopicStatus;
+  lastDate?: string;
+  rounds: number;
+}
+
+export interface RoundOutcome {
+  taskId: string;
+  topic: TopicId;
+  type: TaskType;
+  /** null for mini cases, which are checked by the learner. */
+  correct: boolean | null;
+  selfcheck: Selfcheck;
+}
+
+export interface TopicResult {
+  topic: TopicId;
+  color: TopicColor;
+}
+
+export interface RoundRecord {
   id: string;
-  area: AreaId;
-  title: string;
-  scenario: string;
-  task: string;
-  solutionPoints: string[];
-  qualityNote: string;
-}
-
-export interface Mnemonic {
-  id: string;
-  area: AreaId;
-  prompt: string;
-  sample: string;
-}
-
-export interface CardProgress {
-  cardId: string;
-  box: Box;
-  /** Local date key (YYYY-MM-DD) on which the card is due next. */
-  due: string;
-  reviews: number;
-  lastRating?: Rating;
-  lastReviewed?: string;
-}
-
-export interface DayLog {
   date: string;
-  termId: string;
-  recallCardIds: string[];
-  termSeen: boolean;
-  recallDrafts: Record<string, string>;
-  revealedRecall: Partial<Record<string, boolean>>;
-  recallRatings: Partial<Record<string, Rating>>;
-  applicationId: string;
-  applicationDraft: string;
-  applicationRevealed: boolean;
-  applicationDone: boolean;
-  applicationRating?: SelfRating;
-  mnemonicId: string;
-  mnemonicDraft: string;
-  mnemonicRevealed: boolean;
+  startedAt: string;
+  taskIds: string[];
+  index: number;
+  answers: Record<string, TaskAnswer>;
+  correctness: Record<string, boolean>;
+  drafts: Record<string, string>;
+  revealed: Record<string, boolean>;
+  outcomes: Record<string, RoundOutcome>;
+  analysis?: TopicResult[];
   completedAt?: string;
 }
 
 export interface AppState {
-  version: 1;
+  version: 2;
   createdAt: string;
   mepWritten: number;
-  cardProgress: Record<string, CardProgress>;
-  logs: Record<string, DayLog>;
+  topicStates: Partial<Record<TopicId, TopicState>>;
+  rounds: RoundRecord[];
+  activeRoundId?: string;
 }

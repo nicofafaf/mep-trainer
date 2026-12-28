@@ -1,36 +1,45 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { todayKey } from './lib/dates';
-import * as session from './lib/session';
+import { CrossMark } from './components/ui';
+import { addDays, todayKey } from './lib/dates';
+import { buildPlan, focusTopicsFor } from './lib/plan';
+import { nextStepSentence } from './lib/round';
+import {
+  activeRound as findActiveRound,
+  createInitialState,
+  rateTask,
+  resetState,
+  revealAnswer,
+  setMepWritten,
+  startRound,
+  submitAnswer,
+} from './lib/session';
 import { clearState, loadState, saveState } from './lib/storage';
-import { CardsScreen } from './screens/CardsScreen';
-import { ProgressScreen } from './screens/ProgressScreen';
-import { TodayScreen } from './screens/TodayScreen';
-import type { AppState, Rating, SelfRating } from './types';
+import { AnalysisScreen, RoundResultScreen } from './screens/AnalysisScreen';
+import { HomeScreen } from './screens/HomeScreen';
+import { PlanScreen } from './screens/PlanScreen';
+import { RoundScreen } from './screens/RoundScreen';
+import type { AppState, Selfcheck, TaskAnswer } from './types';
 
-type Tab = 'heute' | 'karten' | 'fortschritt';
+type Tab = 'heute' | 'plan' | 'analyse';
+type Screen = 'tabs' | 'round' | 'analysis';
 
 const TABS: { id: Tab; index: string; label: string }[] = [
   { id: 'heute', index: '01', label: 'Heute' },
-  { id: 'karten', index: '02', label: 'Karten' },
-  { id: 'fortschritt', index: '03', label: 'Fortschritt' },
+  { id: 'plan', index: '02', label: 'Plan' },
+  { id: 'analyse', index: '03', label: 'Analyse' },
 ];
 
 export default function App() {
   const [today, setToday] = useState<string>(() => todayKey());
-  const [state, setState] = useState<AppState>(() => {
-    const loaded = loadState(today);
-    return loaded ?? session.ensureDayLog(session.createInitialState(), today);
-  });
+  const [state, setState] = useState<AppState>(() => loadState() ?? createInitialState());
   const [tab, setTab] = useState<Tab>('heute');
+  const [view, setView] = useState<Screen>('tabs');
+  const [finishedId, setFinishedId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     saveState(state);
   }, [state]);
-
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-  }, [tab]);
 
   useEffect(() => {
     const syncDate = () => {
@@ -45,20 +54,70 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    setState((previous) => session.ensureDayLog(previous, today));
-  }, [today]);
+  const plan = buildPlan(today, state.topicStates);
+  const active = findActiveRound(state);
+  const finishedRound =
+    finishedId === null
+      ? undefined
+      : state.rounds.find((round) => round.id === finishedId && round.completedAt);
+  const screen: Screen =
+    view === 'round' && active ? 'round' : view === 'analysis' && finishedRound ? 'analysis' : 'tabs';
 
-  const log = state.logs[today];
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab, screen, finishedId]);
+
+  const doneToday = state.rounds.some((round) => round.date === today && round.completedAt);
+
+  function goHome() {
+    setView('tabs');
+    setTab('heute');
+    setFinishedId(null);
+  }
+
+  function handleStart() {
+    if (!active) {
+      setState((previous) =>
+        startRound(
+          previous,
+          today,
+          focusTopicsFor(buildPlan(today, previous.topicStates), previous.topicStates),
+        ),
+      );
+    }
+    setView('round');
+  }
+
+  function handleAnswer(taskId: string, answer: TaskAnswer) {
+    if (!active) return;
+    setState((previous) => submitAnswer(previous, active.id, taskId, answer));
+  }
+
+  function handleReveal(taskId: string, draft?: string) {
+    if (!active) return;
+    setState((previous) => revealAnswer(previous, active.id, taskId, draft));
+  }
+
+  function handleRate(taskId: string, selfcheck: Selfcheck) {
+    if (!active) return;
+    setState((previous) => rateTask(previous, active.id, taskId, selfcheck));
+  }
+
+  function handleFinished(roundId: string) {
+    setFinishedId(roundId);
+    setView('analysis');
+  }
 
   function handleReset() {
     const nextToday = todayKey();
+    const fresh = resetState();
     clearState();
-    const fresh = session.resetState(nextToday);
     setToday(nextToday);
     setState(fresh);
     saveState(fresh);
     setTab('heute');
+    setView('tabs');
+    setFinishedId(null);
     dialogRef.current?.close();
   }
 
@@ -69,12 +128,12 @@ export default function App() {
       </a>
 
       <header className="topbar">
-        <div className="topbar-inner">
+        <div className={`topbar-inner${screen === 'tabs' ? '' : ' topbar-inner-focus'}`}>
           <button
             type="button"
             className="brand"
-            onClick={() => setTab('heute')}
-            aria-label="MEP Lernwerk, zur Tagesrunde"
+            onClick={goHome}
+            aria-label="MEP Lernwerk, zur Startseite"
           >
             <span className="brand-seal" aria-hidden="true">
               M
@@ -84,74 +143,88 @@ export default function App() {
               <span className="brand-sub">Planen eines Softwareproduktes</span>
             </span>
           </button>
+
+          {screen === 'round' && (
+            <button
+              type="button"
+              className="topbar-close"
+              aria-label="Runde schließen"
+              onClick={goHome}
+            >
+              <CrossMark size={22} />
+            </button>
+          )}
         </div>
       </header>
 
-      <main id="inhalt" className="main" tabIndex={-1}>
-        {tab === 'heute' &&
-          (log ? (
-            <TodayScreen
-              state={state}
-              today={today}
-              onMarkTermSeen={() => setState((prev) => session.markTermSeen(prev, today))}
-              onRevealRecall={(cardId, draft) =>
-                setState((prev) => session.revealRecall(prev, today, cardId, draft))
-              }
-              onRateRecall={(cardId, rating: Rating) =>
-                setState((prev) => session.rateRecall(prev, today, cardId, rating))
-              }
-              onRevealApplication={(draft) =>
-                setState((prev) => session.revealApplication(prev, today, draft))
-              }
-              onRateApplication={(rating: SelfRating) =>
-                setState((prev) => session.setApplicationRating(prev, today, rating))
-              }
-              onContinueToMnemonic={() =>
-                setState((prev) => session.continueToMnemonic(prev, today))
-              }
-              onRevealMnemonic={(draft) =>
-                setState((prev) => session.revealMnemonic(prev, today, draft))
-              }
-              onCompleteDay={() => setState((prev) => session.completeDay(prev, today))}
-              onOpenTab={(nextTab) => setTab(nextTab)}
-            />
-          ) : (
-            <div className="screen" aria-busy="true" />
-          ))}
+      <main id="inhalt" className={`main${screen === 'tabs' ? '' : ' main-focus'}`} tabIndex={-1}>
+        {screen === 'round' && active && (
+          <RoundScreen
+            round={active}
+            onAnswer={handleAnswer}
+            onReveal={handleReveal}
+            onRate={handleRate}
+            onFinished={handleFinished}
+          />
+        )}
 
-        {tab === 'karten' && <CardsScreen state={state} today={today} />}
+        {screen === 'analysis' && finishedRound && (
+          <RoundResultScreen
+            round={finishedRound}
+            nextStep={nextStepSentence(
+              finishedRound.analysis ?? [],
+              buildPlan(addDays(today, 1), state.topicStates)[0],
+            )}
+            onDone={goHome}
+            onOpenPlan={() => {
+              setView('tabs');
+              setTab('plan');
+              setFinishedId(null);
+            }}
+          />
+        )}
 
-        {tab === 'fortschritt' && (
-          <ProgressScreen
+        {screen === 'tabs' && tab === 'heute' && (
+          <HomeScreen hasActiveRound={Boolean(active)} doneToday={doneToday} onStart={handleStart} />
+        )}
+
+        {screen === 'tabs' && tab === 'plan' && (
+          <PlanScreen plan={plan} topicStates={state.topicStates} doneToday={doneToday} />
+        )}
+
+        {screen === 'tabs' && tab === 'analyse' && (
+          <AnalysisScreen
             state={state}
             today={today}
-            onMepChange={(points) => setState((prev) => session.setMepWritten(prev, points))}
+            onMepChange={(points) => setState((previous) => setMepWritten(previous, points))}
             onRequestReset={() => dialogRef.current?.showModal()}
           />
         )}
       </main>
 
-      <nav className="bottom-nav" aria-label="Hauptnavigation">
-        <div className="bottom-nav-inner">
-          {TABS.map((item) => {
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`nav-item${active ? ' is-active' : ''}`}
-                aria-current={active ? 'page' : undefined}
-                onClick={() => setTab(item.id)}
-              >
-                <span className="nav-index" aria-hidden="true">
-                  {item.index}
-                </span>
-                <span className="nav-label">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {screen === 'tabs' && (
+        <nav className="bottom-nav" aria-label="Hauptnavigation">
+          <div className="bottom-nav-inner">
+            {TABS.map((item) => {
+              const isActive = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`nav-item${isActive ? ' is-active' : ''}`}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => setTab(item.id)}
+                >
+                  <span className="nav-index" aria-hidden="true">
+                    {item.index}
+                  </span>
+                  <span className="nav-label">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
       <dialog
         ref={dialogRef}
@@ -164,9 +237,8 @@ export default function App() {
           <h2 id="reset-dialog-title" className="display-title display-title-small">
             Wirklich neu beginnen?
           </h2>
-          <p id="reset-dialog-text" className="prose">
-            Fortschritt, Kartenfächer, Tagesrunde und MEP-Rechner werden auf diesem Gerät gelöscht.
-            Das lässt sich nicht rückgängig machen.
+          <p id="reset-dialog-text" className="dialog-text">
+            Runden, Analyse und MEP-Rechner werden auf diesem Gerät gelöscht.
           </p>
           <div className="dialog-actions">
             <button

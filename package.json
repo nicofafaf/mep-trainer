@@ -1,8 +1,8 @@
 {
   "name": "mep-lernwerk",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Tägliches Lernwerk für die mündliche Ergänzungsprüfung im Prüfungsbereich Planen eines Softwareproduktes.",
+  "description": "Kurze tägliche Lernrunde für die mündliche Ergänzungsprüfung im Bereich Planen eines Softwareproduktes.",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000",

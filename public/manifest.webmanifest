@@ -2,7 +2,7 @@
   "id": "/",
   "name": "MEP Lernwerk",
   "short_name": "MEP",
-  "description": "Tägliches Lernwerk für die mündliche Ergänzungsprüfung im Prüfungsbereich Planen eines Softwareproduktes.",
+  "description": "Kurze tägliche Lernrunde für die mündliche Ergänzungsprüfung im Bereich Planen eines Softwareproduktes.",
   "lang": "de",
   "dir": "ltr",
   "start_url": "/",
