@@ -52,10 +52,11 @@ Hinweis für schlanke Linux-Umgebungen ohne Systembibliotheken: Liegen die benö
 
 ## PWA und statischer Export
 
-- `npm run build` erzeugt `dist/` mit relativen Pfaden. Der Ordner funktioniert an einer Domain-Wurzel oder in einem Unterordner.
-- Das Vite-Plugin schreibt `sw.js` mit allen gehashten Assets in den Precache. Der Service Worker startet die App offline und räumt alte Caches auf.
-- `manifest.webmanifest`, Icons und Apple-Meta-Tags sind enthalten; die App ist als Standalone-App installierbar.
-- Kein Deploy in diesem Projekt. Wenn ein Hosting nötig ist: den Inhalt von `dist/` auf einen HTTPS-Webspace legen, die Adresse in Safari auf dem iPhone öffnen und dort **Teilen → Zum Home-Bildschirm → Hinzufügen** wählen.
+- `npm run build` erzeugt `dist/` für den Wurzelpfad `/` (Vite `base: "/"`), vorgesehen für `https://mep.hausnsu.de/`. Skripte, Styles, Icons, Manifest und Service Worker nutzen Wurzelpfade.
+- `dist/` ist Teil des Repos, weil genau dieser Ordner ausgeliefert wird. Der Ordner funktioniert nur an einer Domain-Wurzel, nicht in einem Unterordner.
+- Das Vite-Plugin schreibt `/sw.js` mit allen gehashten Assets in den Precache. Der Service Worker startet die App offline und räumt alte Caches auf.
+- Das Manifest liegt unter `/manifest.webmanifest`, die Icons unter `/icons/`. Apple-Meta-Tags sind enthalten; die App ist als Standalone-App installierbar.
+- Ausliefern: den Inhalt von `dist/` an der Wurzel von `https://mep.hausnsu.de` bereitstellen und in Safari öffnen, dann **Teilen → Zum Home-Bildschirm → Hinzufügen** wählen. Nach Änderungen an `src/` immer `npm run build` laufen lassen und `dist/` mit committen.
 
 ## Struktur
 
@@ -69,4 +70,5 @@ src/
 e2e/            Playwright-Test
 scripts/        Icon-Erzeugung
 screenshots/    Aufnahmen bei 390 × 844
+dist/           statischer Export für / (eingecheckt)
 ```

@@ -277,7 +277,7 @@ test('PWA: Manifest, Icons, Service Worker und Offline-Start', async ({ page, co
   await expect(page.getByRole('heading', { level: 1, name: 'Tagesrunde' })).toBeVisible();
 
   const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
-  expect(manifestHref).toBe('./manifest.webmanifest');
+  expect(manifestHref).toBe('/manifest.webmanifest');
 
   const manifest = await page.evaluate(async (href) => {
     const response = await fetch(href, { cache: 'no-store' });
@@ -288,8 +288,9 @@ test('PWA: Manifest, Icons, Service Worker und Offline-Start', async ({ page, co
   expect(manifest.short_name).toBe('MEP');
   expect(manifest.lang).toBe('de');
   expect(manifest.display).toBe('standalone');
-  expect(manifest.start_url).toBe('./');
-  expect(manifest.scope).toBe('./');
+  expect(manifest.id).toBe('/');
+  expect(manifest.start_url).toBe('/');
+  expect(manifest.scope).toBe('/');
   expect(manifest.theme_color).toBe('#0b0d10');
   expect(manifest.icons.length).toBeGreaterThanOrEqual(3);
 
@@ -307,7 +308,7 @@ test('PWA: Manifest, Icons, Service Worker und Offline-Start', async ({ page, co
   }
 
   const appleTouchHref = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
-  expect(appleTouchHref).toBe('./icons/apple-touch-icon.png');
+  expect(appleTouchHref).toBe('/icons/apple-touch-icon.png');
   const appleTouchResponse = await page.request.get(
     new URL(appleTouchHref as string, page.url()).toString(),
   );
@@ -318,10 +319,12 @@ test('PWA: Manifest, Icons, Service Worker und Offline-Start', async ({ page, co
     return {
       activeState: registration.active?.state ?? null,
       scope: registration.scope,
+      scriptURL: registration.active?.scriptURL ?? null,
     };
   });
   expect(swState.activeState).toBe('activated');
-  expect(swState.scope).toContain('http://127.0.0.1:4173/');
+  expect(swState.scope).toBe('http://127.0.0.1:4173/');
+  expect(swState.scriptURL).toBe('http://127.0.0.1:4173/sw.js');
 
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
 

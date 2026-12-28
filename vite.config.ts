@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from 'vite';
 
 /**
  * Emits sw.js after the bundle is known, so every hashed asset is precached.
- * The app is a static export and works from a domain root or a sub-folder.
+ * The app is a static export for the domain root (base "/"), e.g. https://mep.hausnsu.de/.
  */
 function serviceWorkerPlugin(): Plugin {
   return {
@@ -13,18 +13,18 @@ function serviceWorkerPlugin(): Plugin {
     generateBundle(_options, bundle) {
       const hashedAssets = Object.keys(bundle)
         .filter((fileName) => !fileName.endsWith('.map'))
-        .map((fileName) => `./${fileName.replace(/\\/g, '/')}`);
+        .map((fileName) => `/${fileName.replace(/\\/g, '/')}`);
 
       const precache = Array.from(
         new Set([
-          './',
-          './index.html',
-          './manifest.webmanifest',
-          './icons/favicon.svg',
-          './icons/icon-192.png',
-          './icons/icon-512.png',
-          './icons/icon-maskable-512.png',
-          './icons/apple-touch-icon.png',
+          '/',
+          '/index.html',
+          '/manifest.webmanifest',
+          '/icons/favicon.svg',
+          '/icons/icon-192.png',
+          '/icons/icon-512.png',
+          '/icons/icon-maskable-512.png',
+          '/icons/apple-touch-icon.png',
           ...hashedAssets,
         ]),
       );
@@ -70,13 +70,13 @@ self.addEventListener('fetch', (event) => {
         try {
           const response = await fetch(request);
           if (response && response.ok) {
-            await cache.put('./index.html', response.clone());
+            await cache.put('/index.html', response.clone());
           }
           return response;
         } catch {
           const cached =
-            (await cache.match('./index.html', { ignoreVary: true })) ||
-            (await cache.match('./', { ignoreVary: true }));
+            (await cache.match('/index.html', { ignoreVary: true })) ||
+            (await cache.match('/', { ignoreVary: true }));
           if (cached) return cached;
           throw new Error('Offline und keine Startseite im Cache.');
         }
@@ -109,7 +109,7 @@ self.addEventListener('fetch', (event) => {
 }
 
 export default defineConfig({
-  base: './',
+  base: '/',
   plugins: [react(), serviceWorkerPlugin()],
   build: {
     target: 'es2022',
