@@ -1,18 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { TOPIC_IDS } from '../data/topics';
-import { buildPlan, focusTopicsFor, orderedTopics, PLAN_END, PLAN_MINUTES } from './plan';
+import {
+  buildPlan,
+  focusTopicsFor,
+  orderedTopics,
+  PLAN_END,
+  PLAN_MINUTES,
+  TOPICS_PER_DAY,
+} from './plan';
 
 describe('Lernplan bis 07.01.2027', () => {
   it('läuft ab dem 28.12.2026 bis zum 07.01.2027 und plant 15–20 Minuten pro Tag', () => {
     const plan = buildPlan('2026-12-28', {});
     expect(plan).toHaveLength(11);
     expect(plan[0].date).toBe('2026-12-28');
+    // 40 Themen in 11 Tagen mit je vier Schwerpunkten: jedes Thema kommt dran.
+    expect(plan.reduce((sum, day) => sum + day.focus.length, 0)).toBeGreaterThanOrEqual(40);
     expect(plan[plan.length - 1].date).toBe(PLAN_END);
     expect(plan[0].isToday).toBe(true);
+    expect(TOPICS_PER_DAY).toBe(4);
     for (const day of plan) {
       expect(day.minutes).toBe(PLAN_MINUTES);
-      expect(day.focus).toHaveLength(2);
-      expect(new Set(day.focus).size).toBe(2);
+      expect(day.focus).toHaveLength(TOPICS_PER_DAY);
+      expect(new Set(day.focus).size).toBe(TOPICS_PER_DAY);
     }
     const covered = new Set(plan.flatMap((day) => day.focus));
     for (const topic of TOPIC_IDS) {
@@ -46,8 +56,8 @@ describe('Lernplan bis 07.01.2027', () => {
       anforderungen: { status: 'yellow', rounds: 1 },
       lastenheft: { status: 'green', rounds: 1 },
     });
-    expect(plan[0].focus).toEqual(['gantt', 'testplan']);
-    expect(plan[1].focus[0]).toBe('anforderungen');
+    expect(plan[0].focus.slice(0, 3)).toEqual(['gantt', 'testplan', 'anforderungen']);
+    expect(plan[1].focus[0]).not.toBe('anforderungen');
   });
 
   it('behält ein rotes Abnahme-Thema schon vor dem letzten Tag im Plan', () => {
@@ -64,6 +74,7 @@ describe('Lernplan bis 07.01.2027', () => {
       risiko: { status: 'red', rounds: 1 },
       gantt: { status: 'yellow', rounds: 1 },
     });
-    expect(focus).toEqual(['risiko', 'gantt']);
+    expect(focus).toHaveLength(TOPICS_PER_DAY);
+    expect(focus.slice(0, 2)).toEqual(['risiko', 'gantt']);
   });
 });

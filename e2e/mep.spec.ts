@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { CHAINS } from '../src/data/chains';
 import { TASK_BY_ID } from '../src/data/tasks';
+import { TOPIC_IDS } from '../src/data/topics';
 import type { AutoTask, OrderTask } from '../src/types';
 
 function shot(name: string): string {
@@ -174,7 +175,7 @@ test('Tagesrunde: alle sechs Kartentypen, Selbstcheck, Rundenanalyse, Lernplan, 
           await rows.nth(current).locator('.order-btn').first().click();
         }
       }
-      await card.getByRole('button', { name: 'Prüfen' }).click();
+      await card.getByRole('button', { name: 'Prüfen', exact: true }).click();
       await expect(card.locator('.feedback')).toBeVisible();
       await expect(card.locator('.feedback-good')).toBeVisible();
       await expect(card.locator('.answer-box')).toHaveCount(0);
@@ -314,10 +315,10 @@ test('Tagesrunde: alle sechs Kartentypen, Selbstcheck, Rundenanalyse, Lernplan, 
   await page.screenshot({ path: shot('10-plan-ende.png') });
   await assertMobileBasics(page);
 
-  // Analyse-Tab: alle 13 Themen als Balken, nächster Schritt, MEP-Rechner.
+  // Analyse-Tab: alle Themen als Balken, nächster Schritt, MEP-Rechner.
   await page.getByRole('button', { name: 'Analyse', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Analyse' })).toBeVisible();
-  await expect(page.locator('.status-row')).toHaveCount(13);
+  await expect(page.locator('.status-row')).toHaveCount(TOPIC_IDS.length);
   await expect(page.getByTestId(`topic-${redTopic}`)).toHaveAttribute('data-status', 'red');
   await expect(page.getByTestId('analysis-next')).toContainText('Als Nächstes:');
   await page.waitForFunction(() => window.scrollY === 0);

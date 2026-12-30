@@ -18,31 +18,34 @@ function optionList(task: AutoTask): string[] {
 }
 
 describe('Aufgabeninhalt', () => {
-  it('hat 53 Aufgaben und deckt alle 13 Themen mit je einem Mini-Fall ab', () => {
-    expect(TASKS).toHaveLength(53);
+  it('hat 134 Aufgaben und deckt alle 40 Themen mit je einem Mini-Fall ab', () => {
+    expect(TASKS).toHaveLength(134);
+    expect(TOPIC_IDS).toHaveLength(40);
     for (const topic of TOPIC_IDS) {
       const mini = TASKS.filter((task) => task.topic === topic && task.type === 'mini_case');
       expect(mini, topic).toHaveLength(1);
     }
   });
 
-  it('verteilt die Aufgaben gleichmäßig: vier je Thema, Abnahme fünf', () => {
-    const perTopic = TOPIC_IDS.map(
-      (topic) => TASKS.filter((task) => task.topic === topic).length,
-    );
-    expect(perTopic.every((count) => count >= 4 && count <= 5), 'vier oder fünf je Thema').toBe(true);
-    expect(Math.max(...perTopic) - Math.min(...perTopic)).toBeLessThanOrEqual(1);
+  it('gibt jedem Thema zwei bis vier Auto-Aufgaben mit verschiedenen Typen', () => {
     for (const topic of TOPIC_IDS) {
-      const types = TASKS.filter((task) => task.topic === topic).map((task) => task.type);
+      const auto = TASKS.filter((task) => task.topic === topic && task.type !== 'mini_case');
+      expect(auto.length, `${topic} Auto-Aufgaben`).toBeGreaterThanOrEqual(2);
+      expect(auto.length, `${topic} Auto-Aufgaben`).toBeLessThanOrEqual(4);
+      const types = auto.map((task) => task.type);
       expect(new Set(types).size, `${topic} gleiche Typen`).toBe(types.length);
-      expect(types.length, topic).toBe(topic === 'abnahme' ? 5 : 4);
     }
   });
 
-  it('hat je acht Aufgaben pro Auto-Typ und 13 Mini-Fälle', () => {
+  it('verteilt die Auto-Typen gleichmäßig: 18 bis 19 je Typ und 40 Mini-Fälle', () => {
     for (const type of TYPES) {
       const count = TASKS.filter((task) => task.type === type).length;
-      expect(count, type).toBe(type === 'mini_case' ? 13 : 8);
+      if (type === 'mini_case') {
+        expect(count, type).toBe(TOPIC_IDS.length);
+      } else {
+        expect(count, type).toBeGreaterThanOrEqual(18);
+        expect(count, type).toBeLessThanOrEqual(19);
+      }
       expect(TASK_TYPE_LABEL[type].length).toBeGreaterThan(2);
     }
   });
@@ -152,8 +155,13 @@ describe('Aufgabeninhalt', () => {
         strictShortestCorrect += 1;
       }
     }
-    expect(strictLongestCorrect, 'richtige Antwort nie auffällig am längsten').toBeLessThanOrEqual(8);
-    expect(strictShortestCorrect, 'richtige Antwort nie auffällig am kürzesten').toBeLessThanOrEqual(8);
+    const optionLimit = Math.ceil(optionTasks.length * 0.25);
+    expect(strictLongestCorrect, 'richtige Antwort selten auffällig am längsten').toBeLessThanOrEqual(
+      optionLimit,
+    );
+    expect(strictShortestCorrect, 'richtige Antwort selten auffällig am kürzesten').toBeLessThanOrEqual(
+      optionLimit,
+    );
 
     const positionTypes = ['choice', 'cloze', 'what_missing', 'find_error'] as const;
     for (const type of positionTypes) {
@@ -164,7 +172,9 @@ describe('Aufgabeninhalt', () => {
         counts[index as 0 | 1 | 2 | 3] += 1;
       }
       expect(counts.every((count) => count >= 1), `${type}: alle vier Positionen`).toBe(true);
-      expect(Math.max(...counts), `${type}: keine feste Position`).toBeLessThanOrEqual(3);
+      expect(Math.max(...counts), `${type}: keine feste Position`).toBeLessThanOrEqual(
+        Math.ceil(counts.reduce((sum, count) => sum + count, 0) / 3),
+      );
     }
   });
 

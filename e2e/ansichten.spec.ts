@@ -55,7 +55,7 @@ async function assertMobileBasics(page: Page) {
   expect(result.overflow, 'Horizontaler Überlauf').toBe(false);
 }
 
-test('Kette: 13 Themen, Kette zuerst, Frage darunter, Druckansicht', async ({ page }) => {
+test('Kette: alle Themen, Kette zuerst, Frage darunter, Druckansicht', async ({ page }) => {
   const consoleErrors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text());
@@ -68,10 +68,12 @@ test('Kette: 13 Themen, Kette zuerst, Frage darunter, Druckansicht', async ({ pa
 
   // Kette ist die Startansicht.
   await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
+  const total = CHAINS.length;
+  expect(total).toBeGreaterThanOrEqual(35);
   const cards = page.locator('.chain-card');
-  await expect(cards).toHaveCount(13);
+  await expect(cards).toHaveCount(total);
 
-  for (let index = 0; index < 13; index += 1) {
+  for (let index = 0; index < total; index += 1) {
     const card = cards.nth(index);
     const steps = card.locator('.chain-step');
     const count = await steps.count();
@@ -114,7 +116,7 @@ test('Kette: 13 Themen, Kette zuerst, Frage darunter, Druckansicht', async ({ pa
   expect(print.topbarHidden).toBe(true);
   expect(print.navHidden).toBe(true);
   expect(print.buttonHidden).toBe(true);
-  expect(print.cards).toBe(13);
+  expect(print.cards).toBe(total);
   expect(print.columns).toBe('block');
   await page.screenshot({ path: shot('16-kette-druck.png'), fullPage: true });
   await page.emulateMedia({ media: 'screen' });
@@ -133,9 +135,10 @@ test('Mündlich: Frage, Antwort stückweise aufdecken, Saß und Nochmal', async 
   await page.evaluate(() => document.fonts.ready.then(() => true));
   await page.getByRole('button', { name: 'Mündlich', exact: true }).click();
 
+  const total = CHAINS.length;
   const card = page.getByTestId('oral-card');
   await expect(card).toBeVisible();
-  await expect(page.getByRole('progressbar', { name: 'Thema 1 von 13' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: `Thema 1 von ${total}` })).toBeVisible();
   const question = (await card.locator('.oral-question').innerText()).trim();
   expect(question.endsWith('?')).toBe(true);
 
@@ -187,10 +190,10 @@ test('Mündlich: Frage, Antwort stückweise aufdecken, Saß und Nochmal', async 
     await card.getByRole('button', { name: 'Nächster Punkt', exact: true }).click();
   }
   await card.getByRole('button', { name: 'Saß', exact: true }).click();
-  await expect(page.getByRole('progressbar', { name: 'Thema 2 von 13' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: `Thema 2 von ${total}` })).toBeVisible();
   await expect(page.getByTestId('oral-card').locator('.oral-question')).toHaveText(CHAINS[1].question);
 
-  // Alle 13 Themen bis zum Ende durchspielen.
+  // Alle Themen bis zum Ende durchspielen.
   for (let index = 1; index < CHAINS.length; index += 1) {
     const current = page.getByTestId('oral-card');
     const steps = CHAINS[index].steps;
@@ -203,7 +206,7 @@ test('Mündlich: Frage, Antwort stückweise aufdecken, Saß und Nochmal', async 
   await expect(page.getByTestId('oral-end')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Alle durch' })).toBeVisible();
   await page.getByRole('button', { name: 'Von vorn', exact: true }).click();
-  await expect(page.getByRole('progressbar', { name: 'Thema 1 von 13' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: `Thema 1 von ${total}` })).toBeVisible();
   await expect(page.getByTestId('oral-card').locator('.oral-question')).toHaveText(question);
   expect(consoleErrors).toEqual([]);
 });
@@ -245,7 +248,7 @@ test('Desktop 1600x900: Kette und Mündlich groß, zentriert und ohne Überlauf'
 
   expect(kette.viewportWidth).toBe(1600);
   expect(kette.scrollWidth).toBe(1600);
-  expect(kette.cards).toBe(13);
+  expect(kette.cards).toBe(CHAINS.length);
   expect(kette.columns).toBe(2);
   expect(kette.grid.width).toBeGreaterThanOrEqual(1099);
   expect(kette.grid.width).toBeLessThanOrEqual(1101);

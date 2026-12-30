@@ -7,7 +7,7 @@ export function KetteScreen() {
     <div className="screen kette-screen">
       <header className="page-head kette-head">
         <div>
-          <p className="eyebrow">13 Themen</p>
+          <p className="eyebrow">{CHAINS.length} Themen</p>
           <h1 className="page-title">Kette</h1>
         </div>
         <button type="button" className="btn btn-ghost print-button" onClick={() => window.print()}>

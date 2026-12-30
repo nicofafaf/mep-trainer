@@ -5,6 +5,8 @@ import { addDays } from './dates';
 /** Abnahme des Prüfungsprojekts. Der Plan endet an diesem Tag. */
 export const PLAN_END = '2027-01-07';
 export const PLAN_MINUTES = '15–20 Min';
+/** Vier Ketten je Tag, damit alle 40 Themen bis zum 07.01. einmal drankommen. */
+export const TOPICS_PER_DAY = 4;
 
 export interface PlanDay {
   date: string;
@@ -42,7 +44,7 @@ export function orderedTopics(topicStates: Partial<Record<TopicId, TopicState>>)
 }
 
 /**
- * Daily plan from `now` through 07.01.2027. Each day has two focus topics, about 15–20 minutes.
+ * Daily plan from `now` through 07.01.2027. Each day has four focus topics, about 15–20 minutes.
  * Red topics move to the front automatically. The final day always includes the Abnahme.
  */
 export function buildPlan(
@@ -70,15 +72,12 @@ export function buildPlan(
     const isFinal = date === PLAN_END;
     let focus: TopicId[];
 
-    if (isFinal) {
-      const urgent = nextTopic();
-      const second = urgent === 'abnahme' ? nextTopic() : urgent;
-      focus = ['abnahme', second];
-    } else {
-      const first = nextTopic();
-      const next = nextTopic();
-      focus = [first, next === first ? nextTopic() : next];
+    const picks: TopicId[] = [];
+    while (picks.length < TOPICS_PER_DAY) {
+      const topic = nextTopic();
+      if (!picks.includes(topic)) picks.push(topic);
     }
+    focus = isFinal ? ['abnahme', ...picks.filter((topic) => topic !== 'abnahme').slice(0, TOPICS_PER_DAY - 1)] : picks;
 
     return {
       date,
@@ -96,7 +95,7 @@ export function focusTopicsFor(
   topicStates: Partial<Record<TopicId, TopicState>>,
 ): TopicId[] {
   if (plan[0]) return plan[0].focus;
-  return orderedTopics(topicStates).slice(0, 2);
+  return orderedTopics(topicStates).slice(0, TOPICS_PER_DAY);
 }
 
 export function planDayLabel(day: PlanDay): string {

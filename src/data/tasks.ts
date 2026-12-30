@@ -1,13 +1,15 @@
 import type { Task } from '../types';
 import { CHAIN_BY_TOPIC } from './chains';
+import { EXTRA_TASKS } from './tasks-extra';
 
 /**
- * 53 Aufgaben im IHK-Stil für „Planen eines Softwareproduktes“ (FIAE).
+ * 53 Aufgaben zu den ersten 13 Themen im IHK-Stil für „Planen eines Softwareproduktes“ (FIAE).
  * Alle Fälle spielen in Nicos Projekt HausBoard (Electric Sphere GmbH, 80 h, Abnahme 07.01.2027).
  * Verteilung: 13 Themen mit je einem Mini-Fall und drei Auto-Aufgaben; die Abnahme hat eine vierte Auto-Aufgabe.
  * Jeder Auto-Typ kommt achtmal vor, jeder Mini-Fall einmal.
+ * Die 27 weiteren Themen stehen in tasks-extra.ts; beide Listen ergeben zusammen 134 Aufgaben.
  */
-export const TASKS: Task[] = [
+const BASE_TASKS: Task[] = [
   // 1 Lastenheft
   {
     id: 'lastenheft-choice',
@@ -841,6 +843,8 @@ export const TASKS: Task[] = [
     ],
   },
 ];
+
+export const TASKS: Task[] = [...BASE_TASKS, ...EXTRA_TASKS];
 
 export const TASK_BY_ID = Object.fromEntries(TASKS.map((task) => [task.id, task])) as Record<
   string,

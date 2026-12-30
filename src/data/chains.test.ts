@@ -6,8 +6,10 @@ import { TOPIC_IDS } from './topics';
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean);
 
 describe('Ketten für die mündliche Prüfung', () => {
-  it('gibt jedem der 13 Themen genau eine Kette in der Themenreihenfolge', () => {
+  it('gibt jedem Thema genau eine Kette in der Themenreihenfolge', () => {
     expect(CHAINS).toHaveLength(TOPIC_IDS.length);
+    expect(CHAINS.length).toBeGreaterThanOrEqual(35);
+    expect(CHAINS.length).toBeLessThanOrEqual(45);
     expect(CHAINS.map((chain) => chain.topic)).toEqual([...TOPIC_IDS]);
     for (const topic of TOPIC_IDS) {
       expect(CHAIN_BY_TOPIC[topic], topic).toBeDefined();
@@ -38,7 +40,7 @@ describe('Ketten für die mündliche Prüfung', () => {
 
   it('nutzt für Sortieraufgaben dieselben kurzen Stichpunkte wie die Kette', () => {
     const orderTasks = TASKS.filter((task) => task.type === 'order');
-    expect(orderTasks).toHaveLength(8);
+    expect(orderTasks.length).toBeGreaterThanOrEqual(13);
     for (const task of orderTasks) {
       expect(task.items, task.id).toEqual(CHAIN_BY_TOPIC[task.topic].steps);
       expect(task.answerPoints, task.id).toEqual(task.items);

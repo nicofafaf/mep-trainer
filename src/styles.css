@@ -1545,6 +1545,11 @@ button {
   background: rgba(242, 239, 233, 0.035);
 }
 
+/* Viele Themen: schmale Fortschrittssegmente, damit alle in eine Zeile passen. */
+.oral-screen .round-progress {
+  gap: 3px;
+}
+
 .oral-steps .chain-step {
   font-size: 1.125rem;
 }
