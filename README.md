@@ -4,13 +4,14 @@ Kurze tägliche Lernrunde für die mündliche Ergänzungsprüfung (MEP) im Prüf
 
 ## Aufbau
 
-- **Kette** (Startansicht, Hauptweg): 40 kleine Karten, je Thema eine geordnete Sprech-Kette mit 4 bis 5 Stichpunkten („Erst …, dann …, zum Schluss …“, je Punkt unter acht Wörter). Zuerst steht die Kette, darunter die Frage. **Drucken / PDF** gibt alle Themen hintereinander auf einem Kompaktblatt aus, ein Thema pro Karte.
+- **Prüfung** (Startansicht, erster Reiter, Hauptweg für diese Woche): **Deine Prüfung** zeigt die vier Aufgaben der AP2 vom 25.11.2026 (AMAG GmbH, E-Procurement) mit Wortlaut in kurz, Sprech-Kette („Erst …, dann …, zum Schluss …“) und Lösung in kurzen Stichpunkten. **Mündlich üben** fragt die zwölf Teilaufgaben nacheinander ab: Frage groß, **Antwort zeigen** deckt die Lösung Stichpunkt für Stichpunkt auf, danach **Saß** oder **Nochmal**.
+- **Kette** (zweiter Reiter): 40 kleine Karten, je Thema eine geordnete Sprech-Kette mit 4 bis 5 Stichpunkten („Erst …, dann …, zum Schluss …“, je Punkt unter acht Wörter). Zuerst steht die Kette, darunter die Frage. **Drucken / PDF** gibt alle Themen hintereinander auf einem Kompaktblatt aus, ein Thema pro Karte.
 - **Mündlich**: Frage groß, laut für sich antworten, **Antwort zeigen** deckt Punkt 1 auf, Tippen auf die Kette oder **Nächster Punkt** deckt Schritt für Schritt weiter auf. Danach nur **Saß** (nächstes Thema) und **Nochmal** (gleiche Frage neu). Keine Punkte, keine Optionen.
 - **Heute**: nur „Heute: 1 Ding“ und ein Startknopf. Ein Ding ist eine Runde mit acht Karten.
 - **Runde**: sechs Kartentypen im Wechsel: Entscheiden, Lücke füllen, Sortieren, Fehler finden, „Was fehlt?“ und Mini-Fall. Jede Karte hat eine Frage, einen Satz Kontext und eine knappe Begründung. Die kurze Antwort erscheint erst auf „Antwort zeigen“. Der Selbstcheck hat zwei Flächen: **Gewusst** und **Nicht gewusst**. Sortieraufgaben nutzen dieselben kurzen Stichpunkte wie die Kette.
 - **Desktop und Handy**: Am Desktop füllt die Lernkarte die verfügbare Fläche mit `min(1100 px, 92 vw)`, zentriert. Frage, Antworten, Zeilen, Kopfzeile und Fortschritt sind deutlich größer; am Handy bleiben Text ab 16 px, Ziele ab 44 px und kein horizontales Scrollen erhalten.
 - **Rundenanalyse**: sofort nach der Runde ein Balken je Thema in Grün, Gelb oder Rot und ein Satz, was als Nächstes dran ist.
-- **Plan**: Lernplan bis **07.01.2027** (Abnahme des Prüfungsprojekts), pro Tag 15–20 Minuten mit vier festen Themen. Rote Themen rücken automatisch nach vorn. Die Abnahme steht immer am 07.01.
+- **Plan**: Lernplan bis **07.01.2027** (Abnahme des Prüfungsprojekts) über alle 40 Themen, pro Tag 15–20 Minuten mit vier festen Themen. Rote Themen rücken automatisch nach vorn. Die Abnahme steht immer am 07.01.
 - **Analyse**: alle 40 Themen als Balken, nächster Schritt, MEP-Rechner (`nötig = 150 − 2 × schriftlich`, Startwert 43) und Zurücksetzen.
 
 ## Themen und Inhalte
@@ -54,7 +55,7 @@ Der Klicktest spielt eine komplette Runde mit allen sechs Kartentypen durch, pr�
 
 ```text
 src/
-  data/        Themen, 40 Sprech-Ketten und 134 Aufgaben im IHK-Stil (HausBoard-Fälle)
+  data/        Themen, 40 Sprech-Ketten, 134 Aufgaben (HausBoard) und Nicos AP2-Prüfung (exam.ts)
   lib/         Datum, Rundenauswahl, Analyse, Plan, Ablauf, Speicherung, MEP-Rechner
   screens/     Heute, Runde, Rundenanalyse/Analyse, Plan
   components/  Icons

@@ -15,6 +15,7 @@ import {
 } from './lib/session';
 import { clearState, loadState, saveState } from './lib/storage';
 import { AnalysisScreen, RoundResultScreen } from './screens/AnalysisScreen';
+import { ExamScreen } from './screens/ExamScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { KetteScreen } from './screens/KetteScreen';
 import { OralScreen } from './screens/OralScreen';
@@ -22,21 +23,22 @@ import { PlanScreen } from './screens/PlanScreen';
 import { RoundScreen } from './screens/RoundScreen';
 import type { AppState, Selfcheck, TaskAnswer } from './types';
 
-type Tab = 'kette' | 'muendlich' | 'heute' | 'plan' | 'analyse';
+type Tab = 'pruefung' | 'kette' | 'muendlich' | 'heute' | 'plan' | 'analyse';
 type Screen = 'tabs' | 'round' | 'analysis';
 
 const TABS: { id: Tab; index: string; label: string }[] = [
-  { id: 'kette', index: '01', label: 'Kette' },
-  { id: 'muendlich', index: '02', label: 'Mündlich' },
-  { id: 'heute', index: '03', label: 'Heute' },
-  { id: 'plan', index: '04', label: 'Plan' },
-  { id: 'analyse', index: '05', label: 'Analyse' },
+  { id: 'pruefung', index: '01', label: 'Prüfung' },
+  { id: 'kette', index: '02', label: 'Kette' },
+  { id: 'muendlich', index: '03', label: 'Mündlich' },
+  { id: 'heute', index: '04', label: 'Heute' },
+  { id: 'plan', index: '05', label: 'Plan' },
+  { id: 'analyse', index: '06', label: 'Analyse' },
 ];
 
 export default function App() {
   const [today, setToday] = useState<string>(() => todayKey());
   const [state, setState] = useState<AppState>(() => loadState() ?? createInitialState());
-  const [tab, setTab] = useState<Tab>('kette');
+  const [tab, setTab] = useState<Tab>('pruefung');
   const [view, setView] = useState<Screen>('tabs');
   const [finishedId, setFinishedId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -66,7 +68,8 @@ export default function App() {
       : state.rounds.find((round) => round.id === finishedId && round.completedAt);
   const screen: Screen =
     view === 'round' && active ? 'round' : view === 'analysis' && finishedRound ? 'analysis' : 'tabs';
-  const wideTab = screen === 'tabs' && (tab === 'kette' || tab === 'muendlich');
+  const wideTab =
+    screen === 'tabs' && (tab === 'pruefung' || tab === 'kette' || tab === 'muendlich');
   const focusBar = screen !== 'tabs' || wideTab;
 
   useLayoutEffect(() => {
@@ -83,7 +86,7 @@ export default function App() {
 
   function openMain() {
     setView('tabs');
-    setTab('kette');
+    setTab('pruefung');
     setFinishedId(null);
   }
 
@@ -199,6 +202,8 @@ export default function App() {
             }}
           />
         )}
+
+        {screen === 'tabs' && tab === 'pruefung' && <ExamScreen key="pruefung" />}
 
         {screen === 'tabs' && tab === 'kette' && <KetteScreen />}
 

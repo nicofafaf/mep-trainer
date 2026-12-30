@@ -296,7 +296,8 @@ button {
 }
 
 .main-wide > .kette-screen,
-.main-wide > .oral-screen {
+.main-wide > .oral-screen,
+.main-wide > .exam-screen {
   width: min(var(--round-max), 92vw);
   margin: 0 auto;
 }
@@ -1607,6 +1608,126 @@ button {
   background: rgba(201, 162, 39, 0.18);
 }
 
+/* ---------- Deine Prüfung ---------- */
+
+.exam-situation {
+  margin: 0;
+  color: var(--paper-soft);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.exam-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.exam-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.exam-card-head .chain-topic {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.exam-points {
+  flex: none;
+  color: var(--brass-bright);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.exam-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.exam-part {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.exam-part:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.exam-part-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.exam-part-head .exam-points {
+  color: var(--muted-strong);
+  font-weight: 600;
+}
+
+.exam-part-label {
+  margin: 0;
+  color: var(--brass-bright);
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.exam-short {
+  margin: 0 0 12px;
+  color: var(--paper);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.exam-solution {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(242, 239, 233, 0.035);
+}
+
+.exam-solution-title {
+  margin: 0 0 8px;
+  color: var(--brass-bright);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.exam-solution-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--paper-soft);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+.exam-back {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 8px 12px;
+  font-size: 1rem;
+}
+
 /* ---------- Bottom navigation ---------- */
 
 .bottom-nav {
@@ -1622,7 +1743,7 @@ button {
 
 .bottom-nav-inner {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   max-width: var(--content);
   min-height: var(--nav-height);
   margin: 0 auto;
@@ -2129,8 +2250,23 @@ button {
   }
 }
 
+@media (min-width: 760px) {
+  .exam-part-label {
+    font-size: 1.5rem;
+  }
+
+  .exam-short {
+    font-size: 1.1875rem;
+  }
+
+  .exam-solution-list {
+    font-size: 1.125rem;
+  }
+}
+
 @media (min-width: 1000px) {
-  .kette-screen .chain-grid {
+  .kette-screen .chain-grid,
+  .exam-screen .exam-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;

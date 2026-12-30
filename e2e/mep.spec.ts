@@ -101,7 +101,7 @@ test('Tagesrunde: alle sechs Kartentypen, Selbstcheck, Rundenanalyse, Lernplan, 
   await page.clock.setFixedTime(new Date('2026-12-28T12:00:00+01:00'));
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready.then(() => true));
-  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Deine Prüfung' })).toBeVisible();
   await page.getByRole('button', { name: 'Heute', exact: true }).click();
 
   // Startseite: nur "Heute: 1 Ding" und ein Startknopf.
@@ -403,7 +403,7 @@ test('PWA: Manifest, Icons, Service Worker und Offline-Start', async ({ page, co
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Deine Prüfung' })).toBeVisible();
 
   const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
   expect(manifestHref).toBe('/manifest.webmanifest');
@@ -460,14 +460,14 @@ test('PWA: Manifest, Icons, Service Worker und Offline-Start', async ({ page, co
   // Offline neu laden: Die App muss aus dem Cache starten.
   await context.setOffline(true);
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Deine Prüfung' })).toBeVisible();
   await page.getByRole('button', { name: 'Heute', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Heute: 1 Ding' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Starten', exact: true })).toBeVisible();
   await context.setOffline(false);
 
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Deine Prüfung' })).toBeVisible();
 
   expect(pageErrors).toEqual([]);
 });
@@ -486,7 +486,7 @@ test('Desktop 1600x900: Lernkarte füllt die Fläche, Schrift und Ziele sind gro
   const page = await context.newPage();
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready.then(() => true));
-  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Deine Prüfung' })).toBeVisible();
   await page.getByRole('button', { name: 'Heute', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Heute: 1 Ding' })).toBeVisible();
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
@@ -565,7 +565,7 @@ test('Desktop 1600x900: Lernkarte füllt die Fläche, Schrift und Ziele sind gro
 test('beachtet prefers-reduced-motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Deine Prüfung' })).toBeVisible();
   await page.getByRole('button', { name: 'Heute', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Heute: 1 Ding' })).toBeVisible();
   await page.getByRole('button', { name: 'Starten', exact: true }).click();

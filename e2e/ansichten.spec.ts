@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { CHAINS } from '../src/data/chains';
+import { EXAM_PARTS, EXAM_TASKS } from '../src/data/exam';
 
 function shot(name: string): string {
   return fileURLToPath(new URL(`../screenshots/${name}`, import.meta.url));
@@ -66,7 +67,9 @@ test('Kette: alle Themen, Kette zuerst, Frage darunter, Druckansicht', async ({ 
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready.then(() => true));
 
-  // Kette ist die Startansicht.
+  // „Deine Prüfung“ ist die Startansicht; Kette liegt als zweiter Reiter dahinter.
+  await expect(page.getByRole('heading', { level: 1, name: 'Deine Prüfung' })).toBeVisible();
+  await page.getByRole('button', { name: 'Kette', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
   const total = CHAINS.length;
   expect(total).toBeGreaterThanOrEqual(35);
@@ -223,6 +226,8 @@ test('Desktop 1600x900: Kette und Mündlich groß, zentriert und ohne Überlauf'
   const page = await context.newPage();
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready.then(() => true));
+  await expect(page.getByRole('heading', { level: 1, name: 'Deine Prüfung' })).toBeVisible();
+  await page.getByRole('button', { name: 'Kette', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
 
   const kette = await page.evaluate(() => {
@@ -304,5 +309,244 @@ test('Desktop 1600x900: Kette und Mündlich groß, zentriert und ohne Überlauf'
   expect(oral.question.fontSize).toBeGreaterThanOrEqual(32);
   expect(oral.show.height).toBeGreaterThanOrEqual(64);
   await page.screenshot({ path: shot('21-desktop-muendlich.png') });
+  await context.close();
+});
+
+test('Deine Prüfung: vier Aufgaben, Sprech-Ketten, Lösungen und Mündlich-Modus', async ({ page }) => {
+  const consoleErrors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  page.on('pageerror', (error) => consoleErrors.push(`pageerror: ${error.message}`));
+
+  await page.clock.setFixedTime(new Date('2026-12-28T12:00:00+01:00'));
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+
+  // Erster Reiter ist „Deine Prüfung“.
+  await expect(page.getByRole('heading', { level: 1, name: 'Deine Prüfung' })).toBeVisible();
+  const tabs = await page.locator('.bottom-nav .nav-item').allTextContents();
+  expect(tabs[0]).toContain('Prüfung');
+  expect(tabs[1]).toContain('Kette');
+
+  // Genau vier Aufgaben mit Wortlaut in kurz, Sprech-Kette und Lösung.
+  const cards = page.locator('.exam-card');
+  await expect(cards).toHaveCount(4);
+  for (let t = 0; t < EXAM_TASKS.length; t += 1) {
+    const task = EXAM_TASKS[t];
+    const card = cards.nth(t);
+    await expect(card.getByRole('heading', { level: 2 })).toContainText(
+      `Aufgabe ${task.number}: ${task.title}`,
+    );
+    await expect(card).toContainText(`${task.points} P`);
+    const parts = card.locator('.exam-part');
+    await expect(parts).toHaveCount(task.parts.length);
+
+    for (let p = 0; p < task.parts.length; p += 1) {
+      const part = task.parts[p];
+      const section = parts.nth(p);
+      await expect(section.locator('.exam-part-label')).toHaveText(part.label);
+      await expect(section.locator('.exam-short')).toHaveText(part.short);
+
+      const steps = section.locator('.chain-step');
+      await expect(steps).toHaveCount(part.steps.length);
+      for (let s = 0; s < part.steps.length; s += 1) {
+        const text = (await steps.nth(s).innerText()).trim();
+        expect(text, part.id).toBe(part.steps[s]);
+        expect(text.split(/\s+/).length, text).toBeLessThan(8);
+      }
+
+      const solution = section.locator('.exam-solution-list li');
+      await expect(solution).toHaveCount(part.solution.length);
+      for (let s = 0; s < part.solution.length; s += 1) {
+        const text = (await solution.nth(s).innerText()).trim();
+        expect(text.split(/\s+/).length, text).toBeLessThan(8);
+      }
+
+      // Wortlaut oben, dann die Kette, dann die Lösung.
+      const stacked = await section.evaluate((node) => {
+        const short = node.querySelector('.exam-short') as HTMLElement;
+        const chain = node.querySelector('.chain-steps') as HTMLElement;
+        const solutionBox = node.querySelector('.exam-solution') as HTMLElement;
+        return (
+          short.getBoundingClientRect().bottom <= chain.getBoundingClientRect().top + 1 &&
+          chain.getBoundingClientRect().bottom <= solutionBox.getBoundingClientRect().top + 1
+        );
+      });
+      expect(stacked, `Reihenfolge ${part.id}`).toBe(true);
+    }
+  }
+
+  await assertMobileBasics(page);
+  await page.screenshot({ path: shot('22-pruefung.png') });
+
+  // Mündlich üben: Frage groß, Antwort stückweise aufdecken, Saß und Nochmal.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByTestId('exam-start-oral').click();
+  const total = EXAM_PARTS.length;
+  const card = page.getByTestId('exam-oral-card');
+  await expect(card).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: `Teil 1 von ${total}` })).toBeVisible();
+
+  const first = EXAM_PARTS[0];
+  const firstSolution = first.part.solution;
+  await expect(card.locator('.oral-question')).toHaveText(first.part.question);
+  await expect(card.locator('.chain-step')).toHaveCount(0);
+  await expect(card).not.toContainText(firstSolution[0]);
+  await expect(card.getByRole('button', { name: 'Antwort zeigen', exact: true })).toBeVisible();
+  await assertMobileBasics(page);
+  await page.screenshot({ path: shot('23-pruefung-muendlich.png') });
+
+  // Antwort zeigen deckt nur den ersten Lösungsstichpunkt auf.
+  await card.getByRole('button', { name: 'Antwort zeigen', exact: true }).click();
+  await expect(card.getByTestId('exam-oral-step')).toHaveCount(1);
+  await expect(card.getByTestId('exam-oral-step').first()).toHaveText(firstSolution[0]);
+  await expect(card).not.toContainText(firstSolution[1]);
+  await expect(card.getByTestId('exam-oral-step-hidden')).toHaveCount(firstSolution.length - 1);
+
+  // Tippen auf die Lösung deckt den nächsten Punkt auf.
+  await card.locator('.oral-steps').click();
+  await expect(card.getByTestId('exam-oral-step')).toHaveCount(2);
+  while ((await card.getByTestId('exam-oral-step').count()) < firstSolution.length) {
+    await card.getByRole('button', { name: 'Nächster Punkt', exact: true }).click();
+  }
+  await expect(card.getByTestId('exam-oral-step')).toHaveCount(firstSolution.length);
+  await expect(card.getByTestId('exam-oral-step-hidden')).toHaveCount(0);
+  await expect(card.locator('.oral-actions button')).toHaveCount(2);
+  await expect(card.getByRole('button', { name: 'Saß', exact: true })).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Nochmal', exact: true })).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Nächster Punkt', exact: true })).toHaveCount(0);
+  await assertMobileBasics(page);
+  await page.screenshot({ path: shot('24-pruefung-fertig.png') });
+
+  // Nochmal: gleiche Frage, Lösung wieder zu.
+  await card.getByRole('button', { name: 'Nochmal', exact: true }).click();
+  await expect(card.locator('.chain-step')).toHaveCount(0);
+  await expect(card.locator('.oral-question')).toHaveText(first.part.question);
+  await expect(card.getByRole('button', { name: 'Antwort zeigen', exact: true })).toBeVisible();
+
+  // Übersicht führt zurück zu den vier Aufgaben.
+  await card.getByRole('button', { name: 'Übersicht', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Deine Prüfung' })).toBeVisible();
+
+  // Alle zwölf Teilaufgaben durchspielen, dann zurück zur Übersicht.
+  await page.getByTestId('exam-start-oral').click();
+  for (let index = 0; index < total; index += 1) {
+    const current = page.getByTestId('exam-oral-card');
+    const solution = EXAM_PARTS[index].part.solution;
+    await current.getByRole('button', { name: 'Antwort zeigen', exact: true }).click();
+    for (let step = 1; step < solution.length; step += 1) {
+      await current.getByRole('button', { name: 'Nächster Punkt', exact: true }).click();
+    }
+    await expect(current.getByTestId('exam-oral-step')).toHaveCount(solution.length);
+    await current.getByRole('button', { name: 'Saß', exact: true }).click();
+  }
+  await expect(page.getByTestId('exam-oral-end')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Alle durch' })).toBeVisible();
+  await page.getByRole('button', { name: 'Zur Übersicht', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Deine Prüfung' })).toBeVisible();
+  await expect(page.locator('.exam-card')).toHaveCount(4);
+
+  // Der bisherige Lernstoff bleibt erreichbar.
+  await page.getByRole('button', { name: 'Kette', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
+  await expect(page.locator('.chain-card')).toHaveCount(CHAINS.length);
+  expect(consoleErrors).toEqual([]);
+});
+
+test('Desktop 1600x900: Deine Prüfung zweispaltig und Mündlich groß ohne Überlauf', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1600, height: 900 },
+    deviceScaleFactor: 1,
+    isMobile: false,
+    hasTouch: false,
+    locale: 'de-DE',
+    timezoneId: 'Europe/Berlin',
+  });
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await expect(page.getByRole('heading', { level: 1, name: 'Deine Prüfung' })).toBeVisible();
+
+  const overview = await page.evaluate(() => {
+    const read = (selector: string) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(`${selector} fehlt`);
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return { x: rect.x, width: rect.width, fontSize: parseFloat(style.fontSize) };
+    };
+    const grid = document.querySelector('.exam-grid') as HTMLElement;
+    return {
+      viewportWidth: window.innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      cards: document.querySelectorAll('.exam-card').length,
+      grid: read('.exam-grid'),
+      topbar: read('.topbar-inner'),
+      step: read('.exam-step-missing, .exam-card .chain-step'),
+      short: read('.exam-short'),
+      columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+    };
+  });
+
+  expect(overview.viewportWidth).toBe(1600);
+  expect(overview.scrollWidth).toBe(1600);
+  expect(overview.cards).toBe(4);
+  expect(overview.columns).toBe(2);
+  expect(overview.grid.width).toBeGreaterThanOrEqual(1099);
+  expect(overview.grid.width).toBeLessThanOrEqual(1101);
+  expect(Math.abs(overview.grid.x - (1600 - overview.grid.width) / 2)).toBeLessThanOrEqual(1);
+  expect(Math.abs(overview.topbar.width - overview.grid.width)).toBeLessThanOrEqual(1);
+  expect(overview.step.fontSize).toBeGreaterThanOrEqual(20);
+  expect(overview.short.fontSize).toBeGreaterThanOrEqual(18);
+  await page.screenshot({ path: shot('25-desktop-pruefung.png') });
+
+  await page.getByTestId('exam-start-oral').click();
+  const card = page.getByTestId('exam-oral-card');
+  await expect(card).toBeVisible();
+  await page.waitForTimeout(350);
+
+  const oral = await page.evaluate(() => {
+    const read = (selector: string) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(`${selector} fehlt`);
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        x: rect.x,
+        width: rect.width,
+        height: rect.height,
+        bottom: rect.bottom,
+        fontSize: parseFloat(style.fontSize),
+      };
+    };
+    return {
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      scrollWidth: document.documentElement.scrollWidth,
+      scrollHeight: document.documentElement.scrollHeight,
+      topbar: read('.topbar-inner'),
+      card: read('.exam-oral-screen .oral-card'),
+      question: read('.oral-question'),
+      show: read('.oral-show'),
+    };
+  });
+
+  expect(oral.viewportWidth).toBe(1600);
+  expect(oral.viewportHeight).toBe(900);
+  expect(oral.scrollWidth).toBe(1600);
+  expect(oral.scrollHeight).toBeLessThanOrEqual(900);
+  expect(oral.card.width).toBeGreaterThanOrEqual(1099);
+  expect(oral.card.width).toBeLessThanOrEqual(1101);
+  expect(Math.abs(oral.card.x - (1600 - oral.card.width) / 2)).toBeLessThanOrEqual(1);
+  expect(Math.abs(oral.topbar.width - oral.card.width)).toBeLessThanOrEqual(1);
+  expect(oral.card.height).toBeGreaterThanOrEqual(600);
+  expect(oral.card.bottom).toBeGreaterThanOrEqual(790);
+  expect(oral.card.bottom).toBeLessThanOrEqual(832);
+  expect(oral.question.fontSize).toBeGreaterThanOrEqual(32);
+  expect(oral.show.height).toBeGreaterThanOrEqual(64);
+  await page.screenshot({ path: shot('26-desktop-pruefung-muendlich.png') });
   await context.close();
 });
