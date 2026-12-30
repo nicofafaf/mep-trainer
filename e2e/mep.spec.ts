@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { CHAINS } from '../src/data/chains';
 import { TASK_BY_ID } from '../src/data/tasks';
 import type { AutoTask, OrderTask } from '../src/types';
 
@@ -99,6 +100,8 @@ test('Tagesrunde: alle sechs Kartentypen, Selbstcheck, Rundenanalyse, Lernplan, 
   await page.clock.setFixedTime(new Date('2026-12-28T12:00:00+01:00'));
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready.then(() => true));
+  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
+  await page.getByRole('button', { name: 'Heute', exact: true }).click();
 
   // Startseite: nur "Heute: 1 Ding" und ein Startknopf.
   await expect(page.getByRole('heading', { level: 1, name: 'Heute: 1 Ding' })).toBeVisible();
@@ -285,6 +288,7 @@ test('Tagesrunde: alle sechs Kartentypen, Selbstcheck, Rundenanalyse, Lernplan, 
 
   // Reload: Abschluss bleibt erhalten.
   await page.reload();
+  await page.getByRole('button', { name: 'Heute', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Heute: 1 Ding' })).toBeVisible();
   await expect(page.getByText('Heute erledigt')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Noch eins starten', exact: true })).toBeVisible();
@@ -367,6 +371,7 @@ test('Tagesrunde: alle sechs Kartentypen, Selbstcheck, Rundenanalyse, Lernplan, 
 
 test('Runde unterbrechen, fortsetzen und nach Reload weiterlaufen', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Heute', exact: true }).click();
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
 
   const firstCard = page.getByTestId('round-card');
@@ -385,6 +390,7 @@ test('Runde unterbrechen, fortsetzen und nach Reload weiterlaufen', async ({ pag
   expect((await storedState(page)).activeRoundId).toBeTruthy();
 
   await page.reload();
+  await page.getByRole('button', { name: 'Heute', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Weiter', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Weiter', exact: true }).click();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '2');
@@ -396,7 +402,7 @@ test('PWA: Manifest, Icons, Service Worker und Offline-Start', async ({ page, co
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Heute: 1 Ding' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
 
   const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
   expect(manifestHref).toBe('/manifest.webmanifest');
@@ -453,12 +459,14 @@ test('PWA: Manifest, Icons, Service Worker und Offline-Start', async ({ page, co
   // Offline neu laden: Die App muss aus dem Cache starten.
   await context.setOffline(true);
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
+  await page.getByRole('button', { name: 'Heute', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Heute: 1 Ding' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Starten', exact: true })).toBeVisible();
   await context.setOffline(false);
 
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { level: 1, name: 'Heute: 1 Ding' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
 
   expect(pageErrors).toEqual([]);
 });
@@ -477,6 +485,8 @@ test('Desktop 1600x900: Lernkarte füllt die Fläche, Schrift und Ziele sind gro
   const page = await context.newPage();
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready.then(() => true));
+  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
+  await page.getByRole('button', { name: 'Heute', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Heute: 1 Ding' })).toBeVisible();
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await expect(page.getByTestId('round-card')).toBeVisible();
@@ -554,6 +564,8 @@ test('Desktop 1600x900: Lernkarte füllt die Fläche, Schrift und Ziele sind gro
 test('beachtet prefers-reduced-motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Kette' })).toBeVisible();
+  await page.getByRole('button', { name: 'Heute', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Heute: 1 Ding' })).toBeVisible();
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   await expect(page.getByTestId('round-card')).toBeVisible();

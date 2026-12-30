@@ -4,8 +4,10 @@ Kurze tägliche Lernrunde für die mündliche Ergänzungsprüfung (MEP) im Prüf
 
 ## Aufbau
 
+- **Kette** (Startansicht, Hauptweg): 13 kleine Karten, je Thema eine geordnete Sprech-Kette mit 4 bis 5 Stichpunkten („Erst …, dann …, zum Schluss …“, je Punkt unter acht Wörter). Zuerst steht die Kette, darunter die Frage. **Drucken / PDF** gibt alle Themen hintereinander auf einem Kompaktblatt aus, ein Thema pro Karte.
+- **Mündlich**: Frage groß, laut für sich antworten, **Antwort zeigen** deckt Punkt 1 auf, Tippen auf die Kette oder **Nächster Punkt** deckt Schritt für Schritt weiter auf. Danach nur **Saß** (nächstes Thema) und **Nochmal** (gleiche Frage neu). Keine Punkte, keine Optionen.
 - **Heute**: nur „Heute: 1 Ding“ und ein Startknopf. Ein Ding ist eine Runde mit acht Karten.
-- **Runde**: sechs Kartentypen im Wechsel: Entscheiden, Lücke füllen, Sortieren, Fehler finden, „Was fehlt?“ und Mini-Fall. Jede Karte hat eine Frage, einen Satz Kontext und eine knappe Begründung. Die kurze Antwort erscheint erst auf „Antwort zeigen“. Jeder Punkt hat höchstens fünf Wörter. Der Selbstcheck hat zwei Flächen: **Gewusst** und **Nicht gewusst**.
+- **Runde**: sechs Kartentypen im Wechsel: Entscheiden, Lücke füllen, Sortieren, Fehler finden, „Was fehlt?“ und Mini-Fall. Jede Karte hat eine Frage, einen Satz Kontext und eine knappe Begründung. Die kurze Antwort erscheint erst auf „Antwort zeigen“. Der Selbstcheck hat zwei Flächen: **Gewusst** und **Nicht gewusst**. Sortieraufgaben nutzen dieselben kurzen Stichpunkte wie die Kette.
 - **Desktop und Handy**: Am Desktop füllt die Lernkarte die verfügbare Fläche mit `min(1100 px, 92 vw)`, zentriert. Frage, Antworten, Zeilen, Kopfzeile und Fortschritt sind deutlich größer; am Handy bleiben Text ab 16 px, Ziele ab 44 px und kein horizontales Scrollen erhalten.
 - **Rundenanalyse**: sofort nach der Runde ein Balken je Thema in Grün, Gelb oder Rot und ein Satz, was als Nächstes dran ist.
 - **Plan**: Lernplan bis **07.01.2027** (Abnahme des Prüfungsprojekts), pro Tag 15–20 Minuten mit zwei festen Themen. Rote Themen rücken automatisch nach vorn. Die Abnahme steht immer am 07.01.
@@ -15,7 +17,7 @@ Kurze tägliche Lernrunde für die mündliche Ergänzungsprüfung (MEP) im Prüf
 
 13 Themen: Lastenheft, Pflichtenheft, Anforderungen, Aufwandsschätzung, Netzplan, Gantt, Machbarkeit, Wirtschaftlichkeit, Risiko, Entwurfsmuster, Datenmodell, Testplan, Abnahme.
 
-Jedes Thema hat einen Mini-Fall und drei Auto-Aufgaben; die Abnahme hat eine vierte Auto-Aufgabe. Jeder Auto-Typ kommt achtmal vor, jeder Mini-Fall einmal: 53 Aufgaben, gleichmäßig über die 13 Themen verteilt. Alle Fälle spielen in Nicos Projekt **HausBoard** (Electric Sphere GmbH, 80 h, Abnahme am 07.01.2027).
+Jedes Thema hat eine Sprech-Kette für die mündliche Prüfung, einen Mini-Fall und drei Auto-Aufgaben; die Abnahme hat eine vierte Auto-Aufgabe. Die acht Sortieraufgaben übernehmen die Stichpunkte der jeweiligen Kette. Jeder Auto-Typ kommt achtmal vor, jeder Mini-Fall einmal: 53 Aufgaben, gleichmäßig über die 13 Themen verteilt. Alle Fälle spielen in Nicos Projekt **HausBoard** (Electric Sphere GmbH, 80 h, Abnahme am 07.01.2027).
 
 Die Auto-Aufgaben haben je vier fachlich plausible Antworten, Reihenfolgen oder Fehlerstellen. Die richtige Antwort wechselt die Position, die Länge der Optionen verrät sie nicht, und die Begründung nennt kurz, warum die anderen nicht passen.
 
@@ -39,7 +41,7 @@ npm run test:e2e   # Build + Playwright bei 390 × 844 und 1600 × 900, Screensh
 node scripts/measure-layout.mjs after   # Layoutmaße und Screenshots messen (Preview auf 127.0.0.1:4173 nötig)
 ```
 
-Der Klicktest spielt eine komplette Runde mit allen sechs Kartentypen durch, prüft Selbstcheck, Rundenanalyse, Persistenz, Unterbrechen und Fortsetzen, den Plan bis 07.01.2027, den MEP-Rechner, den Reset-Dialog, Manifest, Icons, Service Worker, Offline-Start und reduzierte Bewegung. Ein eigener Desktop-Test misst bei 1600 × 900 Kartenbreite, Zentrierung, Höhe, Schriftgrößen und Zeilenhöhen; `before-*` und `after-*` in `screenshots/` zeigen den Vorher/Nachher-Vergleich.
+Der Klicktest spielt eine komplette Runde mit allen sechs Kartentypen durch, prüft Selbstcheck, Rundenanalyse, Persistenz, Unterbrechen und Fortsetzen, den Plan bis 07.01.2027, den MEP-Rechner, den Reset-Dialog, Manifest, Icons, Service Worker, Offline-Start und reduzierte Bewegung. `e2e/ansichten.spec.ts` prüft die Ketten-Ansicht samt Druckansicht und den Mündlich-Modus (schrittweises Aufdecken, Tippen, Saß, Nochmal, alle 13 Themen) bei 390 × 844 und 1600 × 900. `before-*` und `after-*` in `screenshots/` zeigen den früheren Vorher/Nachher-Vergleich.
 
 ## PWA und Export
 
@@ -52,7 +54,7 @@ Der Klicktest spielt eine komplette Runde mit allen sechs Kartentypen durch, pr�
 
 ```text
 src/
-  data/        Themen und 53 Aufgaben im IHK-Stil (HausBoard-Fälle)
+  data/        Themen, 13 Sprech-Ketten und 53 Aufgaben im IHK-Stil (HausBoard-Fälle)
   lib/         Datum, Rundenauswahl, Analyse, Plan, Ablauf, Speicherung, MEP-Rechner
   screens/     Heute, Runde, Rundenanalyse/Analyse, Plan
   components/  Icons

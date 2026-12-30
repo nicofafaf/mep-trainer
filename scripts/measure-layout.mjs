@@ -25,6 +25,7 @@ for (const viewport of viewports) {
   const page = await context.newPage();
   await page.goto(baseUrl);
   await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page.getByRole('button', { name: 'Heute', exact: true }).click();
   await page.getByRole('button', { name: 'Starten', exact: true }).click();
   const card = page.getByTestId('round-card');
   await card.waitFor();

@@ -1,4 +1,5 @@
 import type { Task } from '../types';
+import { CHAIN_BY_TOPIC } from './chains';
 
 /**
  * 53 Aufgaben im IHK-Stil für „Planen eines Softwareproduktes“ (FIAE).
@@ -49,21 +50,11 @@ export const TASKS: Task[] = [
     topic: 'lastenheft',
     type: 'order',
     context: 'Electric Sphere und Nico klären HausBoard vom Kundenwunsch bis zur Umsetzungsplanung.',
-    prompt: 'Welche Reihenfolge vom Kundenwunsch bis zur Abstimmung ist richtig?',
-    items: [
-      'Lastenheft durch Electric Sphere erstellen',
-      'Anforderungen mit dem Kunden klären',
-      'Pflichtenheft durch Nico erstellen',
-      'Pflichtenheft gemeinsam abstimmen',
-    ],
+    prompt: 'Welche Reihenfolge der Kette ist richtig?',
+    items: [...CHAIN_BY_TOPIC.lastenheft.steps],
     explanation:
       'Erst Was und Wozu klären, dann das Wie planen; erst danach wird das Pflichtenheft gemeinsam abgestimmt.',
-    answerPoints: [
-      'Lastenheft durch Electric Sphere erstellen',
-      'Anforderungen mit dem Kunden klären',
-      'Pflichtenheft durch Nico erstellen',
-      'Pflichtenheft gemeinsam abstimmen',
-    ],
+    answerPoints: [...CHAIN_BY_TOPIC.lastenheft.steps],
   },
   {
     id: 'lastenheft-mini',
@@ -172,22 +163,12 @@ export const TASKS: Task[] = [
     id: 'anforderungen-order',
     topic: 'anforderungen',
     type: 'order',
-    context: 'Nico schreibt für HausBoard eine User Story mit Rolle, Wunsch und Nutzen.',
-    prompt: 'Welche Reihenfolge der Satzteile ist richtig?',
-    items: [
-      'Als Haushaltsmitglied',
-      'möchte ich Aufgaben teilen',
-      'damit alle den Stand sehen',
-      'und Fristen nicht verpassen',
-    ],
+    context: 'Electric Sphere wünscht sich für HausBoard eine einfache und schnelle Aufgabenliste.',
+    prompt: 'Welche Reihenfolge der Kette ist richtig?',
+    items: [...CHAIN_BY_TOPIC.anforderungen.steps],
     explanation:
-      'Die User Story folgt dem Muster Rolle, Wunsch, Nutzen; eine andere Reihenfolge zerlegt den Satz und seine Aussage.',
-    answerPoints: [
-      'Als Haushaltsmitglied',
-      'möchte ich Aufgaben teilen',
-      'damit alle den Stand sehen',
-      'und Fristen nicht verpassen',
-    ],
+      'Erst den Wunsch erfassen, dann messbar machen; ohne Größe, Bedingung und Zielwert ist die Anforderung nicht prüfbar.',
+    answerPoints: [...CHAIN_BY_TOPIC.anforderungen.steps],
   },
   {
     id: 'anforderungen-find_error',
@@ -296,22 +277,12 @@ export const TASKS: Task[] = [
     id: 'netzplan-order',
     topic: 'netzplan',
     type: 'order',
-    context: 'Für HausBoard gilt: Anforderungen → Datenmodell → Aufgabenliste → Abnahme.',
-    prompt: 'Welche Reihenfolge der Vorgänge ist richtig?',
-    items: [
-      'Anforderungen klären',
-      'Datenmodell entwerfen',
-      'Aufgabenliste umsetzen',
-      'Abnahme durchführen',
-    ],
+    context: 'Nico plant den Netzplan für HausBoard mit Vorgängen, Dauern und Abhängigkeiten.',
+    prompt: 'Welche Reihenfolge der Kette ist richtig?',
+    items: [...CHAIN_BY_TOPIC.netzplan.steps],
     explanation:
-      'Die Kette hat keinen Puffer und bestimmt mit ihrer Gesamtdauer den Endtermin; die Reihenfolge folgt den Abhängigkeiten.',
-    answerPoints: [
-      'Anforderungen klären',
-      'Datenmodell entwerfen',
-      'Aufgabenliste umsetzen',
-      'Abnahme durchführen',
-    ],
+      'Erst Vorgänge und Abhängigkeiten sammeln, dann Zeiten und Puffer rechnen; der kritische Pfad bestimmt den Endtermin.',
+    answerPoints: [...CHAIN_BY_TOPIC.netzplan.steps],
   },
   {
     id: 'netzplan-find_error',
@@ -383,21 +354,11 @@ export const TASKS: Task[] = [
     topic: 'gantt',
     type: 'order',
     context: 'HausBoard wird bis 07.01.2027 abgenommen; Nico plant die Phasen im Gantt-Diagramm.',
-    prompt: 'Welche zeitliche Reihenfolge der Phasen ist richtig?',
-    items: [
-      'Lastenheft freigeben',
-      'Pflichtenheft abstimmen',
-      'HausBoard umsetzen und testen',
-      'Abnahme am 07.01. durchführen',
-    ],
+    prompt: 'Welche Reihenfolge der Kette ist richtig?',
+    items: [...CHAIN_BY_TOPIC.gantt.steps],
     explanation:
-      'Gantt zeigt die zeitliche Abfolge; jede Phase baut auf der abgestimmten Vorleistung auf und endet im Abnahmetermin.',
-    answerPoints: [
-      'Lastenheft freigeben',
-      'Pflichtenheft abstimmen',
-      'HausBoard umsetzen und testen',
-      'Abnahme am 07.01. durchführen',
-    ],
+      'Erst Arbeitspakete ordnen, dann Balken, Abhängigkeiten und Meilensteine einzeichnen; so wird Verzug früh sichtbar.',
+    answerPoints: [...CHAIN_BY_TOPIC.gantt.steps],
   },
   {
     id: 'gantt-what_missing',
@@ -439,21 +400,11 @@ export const TASKS: Task[] = [
     type: 'order',
     context:
       'Vor dem Start von HausBoard prüft Nico technische, wirtschaftliche, rechtliche und organisatorische Machbarkeit.',
-    prompt: 'Welche Reihenfolge der Machbarkeitsschritte ist richtig?',
-    items: [
-      'Anforderungen und Rahmenbedingungen erfassen',
-      'Machbarkeitslücken und Risiken bewerten',
-      'Alternativen und Maßnahmen prüfen',
-      'Machbarkeitsentscheidung dokumentieren',
-    ],
+    prompt: 'Welche Reihenfolge der Kette ist richtig?',
+    items: [...CHAIN_BY_TOPIC.machbarkeit.steps],
     explanation:
-      'Erst Rahmen und Risiken klären, dann Alternativen prüfen und zuletzt die Entscheidung festhalten; die Reihenfolge vermeidet Fehlstarts.',
-    answerPoints: [
-      'Anforderungen und Rahmenbedingungen erfassen',
-      'Machbarkeitslücken und Risiken bewerten',
-      'Alternativen und Maßnahmen prüfen',
-      'Machbarkeitsentscheidung dokumentieren',
-    ],
+      'Erst Rahmen und Risiken klären, dann Lücken bewerten; die Entscheidung wird zum Schluss dokumentiert.',
+    answerPoints: [...CHAIN_BY_TOPIC.machbarkeit.steps],
   },
   {
     id: 'machbarkeit-find_error',
@@ -663,21 +614,11 @@ export const TASKS: Task[] = [
     topic: 'entwurfsmuster',
     type: 'order',
     context: 'Nico beschreibt den Observer-Ablauf, wenn in HausBoard eine Aufgabe angelegt wird.',
-    prompt: 'Welche Reihenfolge des Observer-Ablaufs ist richtig?',
-    items: [
-      'Aufgabe wird im Datenmodell angelegt',
-      'Subjekt benachrichtigt alle Beobachter',
-      'Beobachter fragen neuen Zustand ab',
-      'Liste und Kalender aktualisieren sich',
-    ],
+    prompt: 'Welche Reihenfolge der Kette ist richtig?',
+    items: [...CHAIN_BY_TOPIC.entwurfsmuster.steps],
     explanation:
-      'Das Subjekt kennt nur die Beobachter-Schnittstelle; die Beobachter holen den Zustand ab und aktualisieren danach ihre Darstellung.',
-    answerPoints: [
-      'Aufgabe wird im Datenmodell angelegt',
-      'Subjekt benachrichtigt alle Beobachter',
-      'Beobachter fragen neuen Zustand ab',
-      'Liste und Kalender aktualisieren sich',
-    ],
+      'Das Subjekt kennt nur die Beobachter; diese holen den Zustand ab und aktualisieren danach ihre Ansicht.',
+    answerPoints: [...CHAIN_BY_TOPIC.entwurfsmuster.steps],
   },
   {
     id: 'entwurfsmuster-mini',
@@ -715,21 +656,11 @@ export const TASKS: Task[] = [
     topic: 'datenmodell',
     type: 'order',
     context: 'Nico leitet das relationale Datenmodell für HausBoard aus den Anforderungen ab.',
-    prompt: 'Welche Reihenfolge der Modellierungsschritte ist richtig?',
-    items: [
-      'Entitäten und Attribute bestimmen',
-      'Primärschlüssel je Entität festlegen',
-      'Kardinalitäten der Beziehungen klären',
-      'Fremdschlüssel in die n-Tabelle aufnehmen',
-    ],
+    prompt: 'Welche Reihenfolge der Kette ist richtig?',
+    items: [...CHAIN_BY_TOPIC.datenmodell.steps],
     explanation:
-      'Erst Entitäten, Schlüssel und Kardinalitäten klären; daraus folgt die Platzierung des Fremdschlüssels auf der n-Seite.',
-    answerPoints: [
-      'Entitäten und Attribute bestimmen',
-      'Primärschlüssel je Entität festlegen',
-      'Kardinalitäten der Beziehungen klären',
-      'Fremdschlüssel in die n-Tabelle aufnehmen',
-    ],
+      'Erst Entitäten, Schlüssel und Kardinalitäten klären; daraus folgt der Fremdschlüssel auf der n-Seite.',
+    answerPoints: [...CHAIN_BY_TOPIC.datenmodell.steps],
   },
   {
     id: 'datenmodell-find_error',
@@ -850,21 +781,11 @@ export const TASKS: Task[] = [
     topic: 'abnahme',
     type: 'order',
     context: 'HausBoard wird am 07.01.2027 durch Electric Sphere abgenommen.',
-    prompt: 'Welche Reihenfolge der Abnahmeschritte ist richtig?',
-    items: [
-      'Abnahmetests aus dem Lastenheft ableiten',
-      'Abnahmetests mit dem Kunden durchführen',
-      'Abweichungen bewerten und Nachbesserung vereinbaren',
-      'Abnahmeprotokoll unterschreiben und übergeben',
-    ],
+    prompt: 'Welche Reihenfolge der Kette ist richtig?',
+    items: [...CHAIN_BY_TOPIC.abnahme.steps],
     explanation:
-      'Erst Tests durchführen, dann Abweichungen klären und zuletzt das Protokoll unterschreiben; so bleibt die Abnahme nachweisbar.',
-    answerPoints: [
-      'Abnahmetests aus dem Lastenheft ableiten',
-      'Abnahmetests mit dem Kunden durchführen',
-      'Abweichungen bewerten und Nachbesserung vereinbaren',
-      'Abnahmeprotokoll unterschreiben und übergeben',
-    ],
+      'Erst Tests ableiten und durchführen, dann Abweichungen klären; das Protokoll unterschreibt die Abnahme.',
+    answerPoints: [...CHAIN_BY_TOPIC.abnahme.steps],
   },
   {
     id: 'abnahme-find_error',

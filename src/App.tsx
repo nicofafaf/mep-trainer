@@ -16,23 +16,27 @@ import {
 import { clearState, loadState, saveState } from './lib/storage';
 import { AnalysisScreen, RoundResultScreen } from './screens/AnalysisScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { KetteScreen } from './screens/KetteScreen';
+import { OralScreen } from './screens/OralScreen';
 import { PlanScreen } from './screens/PlanScreen';
 import { RoundScreen } from './screens/RoundScreen';
 import type { AppState, Selfcheck, TaskAnswer } from './types';
 
-type Tab = 'heute' | 'plan' | 'analyse';
+type Tab = 'kette' | 'muendlich' | 'heute' | 'plan' | 'analyse';
 type Screen = 'tabs' | 'round' | 'analysis';
 
 const TABS: { id: Tab; index: string; label: string }[] = [
-  { id: 'heute', index: '01', label: 'Heute' },
-  { id: 'plan', index: '02', label: 'Plan' },
-  { id: 'analyse', index: '03', label: 'Analyse' },
+  { id: 'kette', index: '01', label: 'Kette' },
+  { id: 'muendlich', index: '02', label: 'Mündlich' },
+  { id: 'heute', index: '03', label: 'Heute' },
+  { id: 'plan', index: '04', label: 'Plan' },
+  { id: 'analyse', index: '05', label: 'Analyse' },
 ];
 
 export default function App() {
   const [today, setToday] = useState<string>(() => todayKey());
   const [state, setState] = useState<AppState>(() => loadState() ?? createInitialState());
-  const [tab, setTab] = useState<Tab>('heute');
+  const [tab, setTab] = useState<Tab>('kette');
   const [view, setView] = useState<Screen>('tabs');
   const [finishedId, setFinishedId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -62,6 +66,8 @@ export default function App() {
       : state.rounds.find((round) => round.id === finishedId && round.completedAt);
   const screen: Screen =
     view === 'round' && active ? 'round' : view === 'analysis' && finishedRound ? 'analysis' : 'tabs';
+  const wideTab = screen === 'tabs' && (tab === 'kette' || tab === 'muendlich');
+  const focusBar = screen !== 'tabs' || wideTab;
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -72,6 +78,12 @@ export default function App() {
   function goHome() {
     setView('tabs');
     setTab('heute');
+    setFinishedId(null);
+  }
+
+  function openMain() {
+    setView('tabs');
+    setTab('kette');
     setFinishedId(null);
   }
 
@@ -128,11 +140,11 @@ export default function App() {
       </a>
 
       <header className="topbar">
-        <div className={`topbar-inner${screen === 'tabs' ? '' : ' topbar-inner-focus'}`}>
+        <div className={`topbar-inner${focusBar ? ' topbar-inner-focus' : ''}`}>
           <button
             type="button"
             className="brand"
-            onClick={goHome}
+            onClick={openMain}
             aria-label="MEP Lernwerk, zur Startseite"
           >
             <span className="brand-seal" aria-hidden="true">
@@ -157,7 +169,11 @@ export default function App() {
         </div>
       </header>
 
-      <main id="inhalt" className={`main${screen === 'tabs' ? '' : ' main-focus'}`} tabIndex={-1}>
+      <main
+        id="inhalt"
+        className={`main${screen === 'tabs' ? '' : ' main-focus'}${wideTab ? ' main-wide' : ''}`}
+        tabIndex={-1}
+      >
         {screen === 'round' && active && (
           <RoundScreen
             round={active}
@@ -183,6 +199,10 @@ export default function App() {
             }}
           />
         )}
+
+        {screen === 'tabs' && tab === 'kette' && <KetteScreen />}
+
+        {screen === 'tabs' && tab === 'muendlich' && <OralScreen />}
 
         {screen === 'tabs' && tab === 'heute' && (
           <HomeScreen hasActiveRound={Boolean(active)} doneToday={doneToday} onStart={handleStart} />

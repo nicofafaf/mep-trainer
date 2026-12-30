@@ -55,7 +55,7 @@ describe('Aufgabeninhalt', () => {
     }
   });
 
-  it('hält jeden Text kurz: ein Satz Kontext, knappe Frage, knappe Begründung, höchstens fünf Wörter je Punkt', () => {
+  it('hält jeden Text kurz: ein Satz Kontext, knappe Frage, knappe Begründung, unter acht Wörter je Punkt', () => {
     for (const task of TASKS) {
       expect(words(task.context).length, `${task.id} Kontext`).toBeLessThanOrEqual(18);
       expect(task.context.length, `${task.id} Kontextlänge`).toBeLessThanOrEqual(120);
@@ -72,9 +72,9 @@ describe('Aufgabeninhalt', () => {
       expect(sentences(task.explanation), `${task.id} Feedbacksätze`).toBeLessThanOrEqual(2);
 
       expect(task.answerPoints.length, `${task.id} Antwortpunkte`).toBeGreaterThanOrEqual(2);
-      expect(task.answerPoints.length, `${task.id} Antwortpunkte`).toBeLessThanOrEqual(4);
+      expect(task.answerPoints.length, `${task.id} Antwortpunkte`).toBeLessThanOrEqual(5);
       for (const point of task.answerPoints) {
-        expect(words(point).length, `${task.id}: ${point}`).toBeLessThanOrEqual(5);
+        expect(words(point).length, `${task.id}: ${point}`).toBeLessThan(8);
       }
     }
   });
@@ -87,8 +87,15 @@ describe('Aufgabeninhalt', () => {
       if (task.type === 'mini_case') continue;
       const auto = task as AutoTask;
       const options = optionList(auto);
-      expect(options, auto.id).toHaveLength(4);
-      expect(new Set(options).size, auto.id).toBe(4);
+      if (auto.type === 'order') {
+        // Sortieraufgaben sind Ketten mit 4 bis 5 Punkten.
+        expect(options.length, auto.id).toBeGreaterThanOrEqual(4);
+        expect(options.length, auto.id).toBeLessThanOrEqual(5);
+        expect(new Set(options).size, auto.id).toBe(options.length);
+      } else {
+        expect(options, auto.id).toHaveLength(4);
+        expect(new Set(options).size, auto.id).toBe(4);
+      }
       expect(auto.answerPoints, auto.id).toEqual(
         auto.type === 'order' ? auto.items : auto.answerPoints,
       );
