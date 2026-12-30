@@ -1,0 +1,402 @@
+{
+  "1600x900": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "document": {
+      "scrollWidth": 1600,
+      "scrollHeight": 900,
+      "horizontalOverflow": false
+    },
+    "elements": [
+      {
+        "selector": ".topbar-inner",
+        "x": 440,
+        "y": 0,
+        "width": 720,
+        "height": 72,
+        "fontSize": "17px",
+        "minHeight": "68px",
+        "padding": "12px 28px",
+        "gap": "12px"
+      },
+      {
+        "selector": ".brand-title",
+        "x": 524,
+        "y": 23.7,
+        "width": 144.3,
+        "height": 24.6,
+        "fontSize": "22px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".topbar-close",
+        "x": 1084,
+        "y": 12,
+        "width": 48,
+        "height": 48,
+        "fontSize": "17px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".round-screen",
+        "x": 498,
+        "y": 115,
+        "width": 604,
+        "height": 509.5,
+        "fontSize": "17px",
+        "minHeight": "0px",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".round-meta",
+        "x": 498,
+        "y": 115,
+        "width": 604,
+        "height": 19.2,
+        "fontSize": "17px",
+        "minHeight": "0px",
+        "padding": "0px",
+        "gap": "12px"
+      },
+      {
+        "selector": ".round-progress",
+        "x": 498,
+        "y": 122.6,
+        "width": 560,
+        "height": 4,
+        "fontSize": "17px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "5px"
+      },
+      {
+        "selector": ".round-seg",
+        "x": 498,
+        "y": 122.6,
+        "width": 65.6,
+        "height": 4,
+        "fontSize": "17px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".round-count",
+        "x": 1070,
+        "y": 115,
+        "width": 32,
+        "height": 19.2,
+        "fontSize": "16px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".round-card",
+        "x": 498,
+        "y": 152.2,
+        "width": 604,
+        "height": 472.3,
+        "fontSize": "17px",
+        "minHeight": "0px",
+        "padding": "32px 34px 34px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".type-tag",
+        "x": 533,
+        "y": 185.2,
+        "width": 122,
+        "height": 30,
+        "fontSize": "16px",
+        "minHeight": "30px",
+        "padding": "4px 11px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".topic-tag",
+        "x": 667,
+        "y": 189.8,
+        "width": 86,
+        "height": 20.8,
+        "fontSize": "16px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".card-context",
+        "x": 533,
+        "y": 231.2,
+        "width": 534,
+        "height": 24,
+        "fontSize": "16px",
+        "minHeight": "0px",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".card-question",
+        "x": 533,
+        "y": 265.2,
+        "width": 534,
+        "height": 40.3,
+        "fontSize": "33.6px",
+        "minHeight": "0px",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".options",
+        "x": 533,
+        "y": 327.5,
+        "width": 534,
+        "height": 262,
+        "fontSize": "17px",
+        "minHeight": "0px",
+        "padding": "0px",
+        "gap": "10px"
+      },
+      {
+        "selector": ".option",
+        "x": 533,
+        "y": 327.5,
+        "width": 534,
+        "height": 58,
+        "fontSize": "17px",
+        "minHeight": "58px",
+        "padding": "10px 13px",
+        "gap": "12px"
+      },
+      {
+        "selector": ".option-marker",
+        "x": 547,
+        "y": 341.5,
+        "width": 30,
+        "height": 30,
+        "fontSize": "16px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".option-text",
+        "x": 589,
+        "y": 345,
+        "width": 464,
+        "height": 22.9,
+        "fontSize": "17px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      }
+    ]
+  },
+  "390x844": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "document": {
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "horizontalOverflow": false
+    },
+    "elements": [
+      {
+        "selector": ".topbar-inner",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 68,
+        "fontSize": "17px",
+        "minHeight": "68px",
+        "padding": "10px 20px",
+        "gap": "12px"
+      },
+      {
+        "selector": ".brand-title",
+        "x": 76,
+        "y": 21.7,
+        "width": 144.3,
+        "height": 24.6,
+        "fontSize": "22px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".topbar-close",
+        "x": 322,
+        "y": 10,
+        "width": 48,
+        "height": 48,
+        "fontSize": "17px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".round-screen",
+        "x": 20,
+        "y": 93,
+        "width": 350,
+        "height": 503.9,
+        "fontSize": "17px",
+        "minHeight": "0px",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".round-meta",
+        "x": 20,
+        "y": 93,
+        "width": 350,
+        "height": 19.2,
+        "fontSize": "17px",
+        "minHeight": "0px",
+        "padding": "0px",
+        "gap": "12px"
+      },
+      {
+        "selector": ".round-progress",
+        "x": 20,
+        "y": 100.6,
+        "width": 306,
+        "height": 4,
+        "fontSize": "17px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "5px"
+      },
+      {
+        "selector": ".round-seg",
+        "x": 20,
+        "y": 100.6,
+        "width": 33.9,
+        "height": 4,
+        "fontSize": "17px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".round-count",
+        "x": 338,
+        "y": 93,
+        "width": 32,
+        "height": 19.2,
+        "fontSize": "16px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".round-card",
+        "x": 20,
+        "y": 130.2,
+        "width": 350,
+        "height": 466.7,
+        "fontSize": "17px",
+        "minHeight": "0px",
+        "padding": "22px 20px 24px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".type-tag",
+        "x": 41,
+        "y": 153.2,
+        "width": 122,
+        "height": 30,
+        "fontSize": "16px",
+        "minHeight": "30px",
+        "padding": "4px 11px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".topic-tag",
+        "x": 175,
+        "y": 157.8,
+        "width": 86,
+        "height": 20.8,
+        "fontSize": "16px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".card-context",
+        "x": 41,
+        "y": 199.2,
+        "width": 308,
+        "height": 48,
+        "fontSize": "16px",
+        "minHeight": "0px",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".card-question",
+        "x": 41,
+        "y": 257.2,
+        "width": 308,
+        "height": 30.7,
+        "fontSize": "25.6px",
+        "minHeight": "0px",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".options",
+        "x": 41,
+        "y": 309.9,
+        "width": 308,
+        "height": 262,
+        "fontSize": "17px",
+        "minHeight": "0px",
+        "padding": "0px",
+        "gap": "10px"
+      },
+      {
+        "selector": ".option",
+        "x": 41,
+        "y": 309.9,
+        "width": 308,
+        "height": 58,
+        "fontSize": "17px",
+        "minHeight": "58px",
+        "padding": "10px 13px",
+        "gap": "12px"
+      },
+      {
+        "selector": ".option-marker",
+        "x": 55,
+        "y": 323.9,
+        "width": 30,
+        "height": 30,
+        "fontSize": "16px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "selector": ".option-text",
+        "x": 97,
+        "y": 327.4,
+        "width": 238,
+        "height": 22.9,
+        "fontSize": "17px",
+        "minHeight": "auto",
+        "padding": "0px",
+        "gap": "normal"
+      }
+    ]
+  }
+}

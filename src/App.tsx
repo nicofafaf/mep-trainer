@@ -151,7 +151,7 @@ export default function App() {
               aria-label="Runde schließen"
               onClick={goHome}
             >
-              <CrossMark size={22} />
+              <CrossMark size={26} />
             </button>
           )}
         </div>

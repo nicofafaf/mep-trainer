@@ -3,25 +3,46 @@ import { TASKS, TASK_TYPE_LABEL } from './tasks';
 import { TOPIC_IDS } from './topics';
 import type { AutoTask } from '../types';
 
-const TYPES = ['choice', 'cloze', 'order', 'find_error', 'what_missing', 'mini_case'] as const;
+const AUTO_TYPES = ['choice', 'cloze', 'order', 'find_error', 'what_missing'] as const;
+const TYPES = [...AUTO_TYPES, 'mini_case'] as const;
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean);
 
 function sentences(text: string): number {
   return text.split(/[.!?]+(?:\s+|$)/).filter((part) => part.trim().length > 0).length;
 }
 
+function optionList(task: AutoTask): string[] {
+  if (task.type === 'find_error') return task.steps;
+  if (task.type === 'order') return task.items;
+  return task.options;
+}
+
 describe('Aufgabeninhalt', () => {
-  it('deckt alle 13 Themen mit je einem Mini-Fall ab', () => {
+  it('hat 53 Aufgaben und deckt alle 13 Themen mit je einem Mini-Fall ab', () => {
+    expect(TASKS).toHaveLength(53);
     for (const topic of TOPIC_IDS) {
       const mini = TASKS.filter((task) => task.topic === topic && task.type === 'mini_case');
       expect(mini, topic).toHaveLength(1);
     }
   });
 
-  it('hat mindestens sieben Aufgaben pro Aufgabentyp und alle sechs Typen', () => {
+  it('verteilt die Aufgaben gleichmäßig: vier je Thema, Abnahme fünf', () => {
+    const perTopic = TOPIC_IDS.map(
+      (topic) => TASKS.filter((task) => task.topic === topic).length,
+    );
+    expect(perTopic.every((count) => count >= 4 && count <= 5), 'vier oder fünf je Thema').toBe(true);
+    expect(Math.max(...perTopic) - Math.min(...perTopic)).toBeLessThanOrEqual(1);
+    for (const topic of TOPIC_IDS) {
+      const types = TASKS.filter((task) => task.topic === topic).map((task) => task.type);
+      expect(new Set(types).size, `${topic} gleiche Typen`).toBe(types.length);
+      expect(types.length, topic).toBe(topic === 'abnahme' ? 5 : 4);
+    }
+  });
+
+  it('hat je acht Aufgaben pro Auto-Typ und 13 Mini-Fälle', () => {
     for (const type of TYPES) {
       const count = TASKS.filter((task) => task.type === type).length;
-      expect(count, type).toBeGreaterThanOrEqual(7);
+      expect(count, type).toBe(type === 'mini_case' ? 13 : 8);
       expect(TASK_TYPE_LABEL[type].length).toBeGreaterThan(2);
     }
   });
@@ -34,15 +55,22 @@ describe('Aufgabeninhalt', () => {
     }
   });
 
-  it('hält jeden Text kurz: ein Satz Kontext, ein Satz Feedback, höchstens fünf Wörter je Punkt', () => {
+  it('hält jeden Text kurz: ein Satz Kontext, knappe Frage, knappe Begründung, höchstens fünf Wörter je Punkt', () => {
     for (const task of TASKS) {
-      expect(words(task.context).length, `${task.id} Kontext`).toBeLessThanOrEqual(22);
-      expect(task.context.length, `${task.id} Kontextlänge`).toBeLessThanOrEqual(67);
+      expect(words(task.context).length, `${task.id} Kontext`).toBeLessThanOrEqual(18);
+      expect(task.context.length, `${task.id} Kontextlänge`).toBeLessThanOrEqual(120);
       expect(sentences(task.context), `${task.id} Kontextsätze`).toBe(1);
+
       expect(words(task.prompt).length, `${task.id} Frage`).toBeLessThanOrEqual(14);
-      expect(words(task.explanation).length, `${task.id} Feedback`).toBeLessThanOrEqual(16);
-      expect(task.explanation.length, `${task.id} Feedbacklänge`).toBeLessThanOrEqual(54);
-      expect(sentences(task.explanation), `${task.id} Feedbacksätze`).toBe(1);
+      expect(task.prompt.length, `${task.id} Fragenlänge`).toBeLessThanOrEqual(75);
+      expect(task.prompt.endsWith('?'), `${task.id} Fragezeichen`).toBe(true);
+      expect(sentences(task.prompt), `${task.id} Fragesätze`).toBe(1);
+
+      expect(words(task.explanation).length, `${task.id} Feedback`).toBeLessThanOrEqual(20);
+      expect(task.explanation.length, `${task.id} Feedbacklänge`).toBeLessThanOrEqual(140);
+      expect(task.explanation.length, `${task.id} Feedbacklänge minimal`).toBeGreaterThanOrEqual(60);
+      expect(sentences(task.explanation), `${task.id} Feedbacksätze`).toBeLessThanOrEqual(2);
+
       expect(task.answerPoints.length, `${task.id} Antwortpunkte`).toBeGreaterThanOrEqual(2);
       expect(task.answerPoints.length, `${task.id} Antwortpunkte`).toBeLessThanOrEqual(4);
       for (const point of task.answerPoints) {
@@ -51,33 +79,90 @@ describe('Aufgabeninhalt', () => {
     }
   });
 
-  it('hat gültige Optionen, Reihenfolgen und Fehlerstellen', () => {
+  it('gibt jedem Auto-Typ genau vier plausible Antworten, Reihenfolgen oder Fehlerstellen', () => {
+    const giveaway =
+      /\b(nur|nie|niemals|immer|jedes Mal|ausschließlich|sofort|Kaffeeliste|Firmenlogo|Bürozeiten|Firmenname|niemand)\b/i;
+
     for (const task of TASKS) {
       if (task.type === 'mini_case') continue;
       const auto = task as AutoTask;
+      const options = optionList(auto);
+      expect(options, auto.id).toHaveLength(4);
+      expect(new Set(options).size, auto.id).toBe(4);
+      expect(auto.answerPoints, auto.id).toEqual(
+        auto.type === 'order' ? auto.items : auto.answerPoints,
+      );
+      for (const option of options) {
+        expect(giveaway.test(option), `${auto.id} Wegwerf-Option: ${option}`).toBe(false);
+      }
+
       if (auto.type === 'order') {
-        expect(auto.items.length, auto.id).toBeGreaterThanOrEqual(3);
-        expect(auto.items.length, auto.id).toBeLessThanOrEqual(4);
-        expect(new Set(auto.items).size, auto.id).toBe(auto.items.length);
         expect(auto.answerPoints, auto.id).toEqual(auto.items);
         continue;
       }
-      const options = auto.type === 'find_error' ? auto.steps : auto.options;
+
       const correct = auto.type === 'find_error' ? auto.wrongIndex : auto.correct;
-      expect(options.length, auto.id).toBeGreaterThanOrEqual(3);
-      expect(options.length, auto.id).toBeLessThanOrEqual(4);
-      expect(new Set(options).size, auto.id).toBe(options.length);
+      expect(Number.isInteger(correct), auto.id).toBe(true);
       expect(correct, auto.id).toBeGreaterThanOrEqual(0);
-      expect(correct, auto.id).toBeLessThan(options.length);
+      expect(correct, auto.id).toBeLessThan(4);
+
       if (auto.type === 'cloze') {
         expect(auto.before.endsWith(' '), auto.id).toBe(true);
         expect(auto.after.trim().length, auto.id).toBeGreaterThan(0);
       }
+
+      if (auto.type !== 'find_error') {
+        const lengths = auto.options.map((option) => option.length);
+        const shortest = Math.min(...lengths);
+        const longest = Math.max(...lengths);
+        // Technische Begriffe wie „Template Method“ dürfen kurz sein; lange Optionen bleiben trotzdem nah beieinander.
+        if (longest > 20) {
+          expect(longest / shortest, `${auto.id} Längenunterschied`).toBeLessThanOrEqual(2);
+        }
+      }
+    }
+  });
+
+  it('verrät die Lösung nicht durch die Länge oder eine feste Position', () => {
+    const optionTasks = TASKS.filter(
+      (task): task is Extract<AutoTask, { type: 'choice' | 'cloze' | 'what_missing' }> =>
+        task.type === 'choice' || task.type === 'cloze' || task.type === 'what_missing',
+    );
+    let strictLongestCorrect = 0;
+    let strictShortestCorrect = 0;
+    for (const task of optionTasks) {
+      const lengths = task.options.map((option) => option.length);
+      const correctLength = lengths[task.correct];
+      const longest = Math.max(...lengths);
+      const shortest = Math.min(...lengths);
+      if (correctLength === longest && lengths.filter((length) => length === longest).length === 1) {
+        strictLongestCorrect += 1;
+      }
+      if (
+        correctLength === shortest &&
+        lengths.filter((length) => length === shortest).length === 1
+      ) {
+        strictShortestCorrect += 1;
+      }
+    }
+    expect(strictLongestCorrect, 'richtige Antwort nie auffällig am längsten').toBeLessThanOrEqual(8);
+    expect(strictShortestCorrect, 'richtige Antwort nie auffällig am kürzesten').toBeLessThanOrEqual(8);
+
+    const positionTypes = ['choice', 'cloze', 'what_missing', 'find_error'] as const;
+    for (const type of positionTypes) {
+      const counts = [0, 0, 0, 0];
+      for (const task of TASKS) {
+        if (task.type !== type) continue;
+        const index = task.type === 'find_error' ? task.wrongIndex : task.correct;
+        counts[index as 0 | 1 | 2 | 3] += 1;
+      }
+      expect(counts.every((count) => count >= 1), `${type}: alle vier Positionen`).toBe(true);
+      expect(Math.max(...counts), `${type}: keine feste Position`).toBeLessThanOrEqual(3);
     }
   });
 
   it('spielt in Nicos Projekt: HausBoard, Electric Sphere, 80 h oder 07.01.', () => {
-    const projectTerms = /HausBoard|Electric Sphere|80 h|07\.01/;
+    const projectTerms = /HausBoard|Electric Sphere|80 h|80 Stunden|07\.01/;
     for (const task of TASKS) {
       expect(projectTerms.test(task.context), task.id).toBe(true);
     }

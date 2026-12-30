@@ -1,6 +1,8 @@
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { TASK_BY_ID } from '../src/data/tasks';
+import type { AutoTask, OrderTask } from '../src/types';
 
 function shot(name: string): string {
   return fileURLToPath(new URL(`../screenshots/${name}`, import.meta.url));
@@ -93,6 +95,8 @@ test('Tagesrunde: alle sechs Kartentypen, Selbstcheck, Rundenanalyse, Lernplan, 
   });
   page.on('pageerror', (error) => consoleErrors.push(`pageerror: ${error.message}`));
 
+  // Fester Prüftag, damit der Lernplan unabhängig vom Kalendertag 11 Tage bis 07.01.2027 hat.
+  await page.clock.setFixedTime(new Date('2026-12-28T12:00:00+01:00'));
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready.then(() => true));
 
@@ -135,6 +139,7 @@ test('Tagesrunde: alle sechs Kartentypen, Selbstcheck, Rundenanalyse, Lernplan, 
 
     const type = (await card.getAttribute('data-task-type')) as string;
     const taskId = (await card.getAttribute('data-task-id')) as string;
+    const task = TASK_BY_ID[taskId];
     seenTypes.add(type);
     answerInRound[type] = taskId.startsWith(`${redTopic}-`) ? 'Nicht gewusst' : 'Gewusst';
 
@@ -155,10 +160,20 @@ test('Tagesrunde: alle sechs Kartentypen, Selbstcheck, Rundenanalyse, Lernplan, 
         await scrollToTopOf(page, '.round-card');
         await page.screenshot({ path: shot('02-order.png') });
       }
-      const upButton = card.locator('.order-btn').nth(1);
-      await upButton.click();
+      // Die Reihenfolge mit den Pfeilen in die richtige Lösung bringen.
+      const wanted = (task as OrderTask).items;
+      const rows = card.locator('.order-item');
+      for (let target = 0; target < wanted.length; target += 1) {
+        for (let step = 0; step < wanted.length + 1; step += 1) {
+          const texts = await rows.locator('.order-text').allTextContents();
+          const current = texts.indexOf(wanted[target]);
+          if (current <= target) break;
+          await rows.nth(current).locator('.order-btn').first().click();
+        }
+      }
       await card.getByRole('button', { name: 'Prüfen' }).click();
       await expect(card.locator('.feedback')).toBeVisible();
+      await expect(card.locator('.feedback-good')).toBeVisible();
       await expect(card.locator('.answer-box')).toHaveCount(0);
       await card.getByRole('button', { name: 'Antwort zeigen' }).click();
     } else if (type === 'mini_case') {
@@ -171,8 +186,9 @@ test('Tagesrunde: alle sechs Kartentypen, Selbstcheck, Rundenanalyse, Lernplan, 
     } else {
       const options = card.locator('.option');
       await expect(options).toHaveCount(4);
-      const correctIndex = type === 'find_error' ? 2 : 0;
-      const pick = type === 'choice' ? 1 : correctIndex;
+      const auto = task as Extract<AutoTask, { type: 'choice' | 'cloze' | 'find_error' | 'what_missing' }>;
+      const correctIndex = auto.type === 'find_error' ? auto.wrongIndex : auto.correct;
+      const pick = type === 'choice' ? (correctIndex + 1) % 4 : correctIndex;
       if (type === 'choice' && !shots.has('choice')) {
         await scrollToTopOf(page, '.round-card');
         await page.screenshot({ path: shot('03-choice-frage.png') });
@@ -445,6 +461,94 @@ test('PWA: Manifest, Icons, Service Worker und Offline-Start', async ({ page, co
   await expect(page.getByRole('heading', { level: 1, name: 'Heute: 1 Ding' })).toBeVisible();
 
   expect(pageErrors).toEqual([]);
+});
+
+test('Desktop 1600x900: Lernkarte füllt die Fläche, Schrift und Ziele sind groß', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1600, height: 900 },
+    deviceScaleFactor: 1,
+    isMobile: false,
+    hasTouch: false,
+    locale: 'de-DE',
+    timezoneId: 'Europe/Berlin',
+  });
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await expect(page.getByRole('heading', { level: 1, name: 'Heute: 1 Ding' })).toBeVisible();
+  await page.getByRole('button', { name: 'Starten', exact: true }).click();
+  await expect(page.getByTestId('round-card')).toBeVisible();
+  await page.waitForTimeout(350);
+
+  const metrics = await page.evaluate(() => {
+    const read = (selector: string) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(`${selector} fehlt`);
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+        bottom: rect.bottom,
+        fontSize: parseFloat(style.fontSize),
+        minHeight: parseFloat(style.minHeight) || 0,
+      };
+    };
+    const option = read('.option');
+    const optionText = read('.option-text');
+    const close = read('.topbar-close');
+    return {
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      scrollWidth: document.documentElement.scrollWidth,
+      scrollHeight: document.documentElement.scrollHeight,
+      topbar: read('.topbar-inner'),
+      brandTitle: read('.brand-title'),
+      close,
+      count: read('.round-count'),
+      progress: read('.round-progress'),
+      card: read('.round-card'),
+      question: read('.card-question'),
+      option,
+      optionText,
+    };
+  });
+
+  expect(metrics.viewportWidth).toBe(1600);
+  expect(metrics.viewportHeight).toBe(900);
+  expect(metrics.scrollWidth).toBe(1600);
+  expect(metrics.scrollHeight).toBeLessThanOrEqual(900);
+
+  // Breite: min(1100 px, 92 vw) = 1100 px, horizontal zentriert.
+  expect(metrics.card.width).toBeGreaterThanOrEqual(1099);
+  expect(metrics.card.width).toBeLessThanOrEqual(1101);
+  expect(Math.abs(metrics.card.x - (1600 - metrics.card.width) / 2)).toBeLessThanOrEqual(1);
+  expect(Math.abs(metrics.topbar.width - metrics.card.width)).toBeLessThanOrEqual(1);
+
+  // Höhe: Die Karte nutzt die verfügbare Höhe bis kurz über den unteren Rand.
+  expect(metrics.card.y).toBeGreaterThanOrEqual(140);
+  expect(metrics.card.height).toBeGreaterThanOrEqual(700);
+  expect(metrics.card.bottom).toBeGreaterThanOrEqual(860);
+  expect(900 - metrics.card.bottom).toBeLessThanOrEqual(40);
+
+  // Schrift und Ziele: Frage >= 32 px, Antworten >= 20 px, Zeilen >= 64 px.
+  expect(metrics.brandTitle.fontSize).toBeGreaterThanOrEqual(24);
+  expect(metrics.close.height).toBeGreaterThanOrEqual(52);
+  expect(metrics.close.width).toBeGreaterThanOrEqual(52);
+  expect(metrics.topbar.height).toBeGreaterThanOrEqual(84);
+  expect(metrics.count.fontSize).toBeGreaterThanOrEqual(20);
+  expect(metrics.progress.height).toBeGreaterThanOrEqual(6);
+  expect(metrics.question.fontSize).toBeGreaterThanOrEqual(32);
+  expect(metrics.optionText.fontSize).toBeGreaterThanOrEqual(20);
+  expect(metrics.option.minHeight).toBeGreaterThanOrEqual(64);
+  expect(metrics.option.height).toBeGreaterThanOrEqual(64);
+
+  await page.screenshot({ path: shot('14-desktop-1600x900.png') });
+  await context.close();
 });
 
 test('beachtet prefers-reduced-motion', async ({ page }) => {
